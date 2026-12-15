@@ -1,0 +1,247 @@
+{
+/* ============ Utilidades ============ */
+const C = window.CLUB;
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+const fecha = s => { const [y, m, d] = s.split("-").map(Number); return `${d} ${MESES[m - 1]} ${y}`; };
+const ini = n => n.split(" ").map(p => p[0]).slice(0, 2).join("");
+const store = {
+  get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+};
+
+/* ============ Escudo (provisorio: reemplazar por el escudo real) ============ */
+const CREST = `<svg viewBox="0 0 120 140" role="img" aria-label="Escudo del club">
+  <defs><clipPath id="sh"><path d="M60 4 112 18v46c0 36-24 60-52 72C32 124 8 100 8 64V18Z"/></clipPath></defs>
+  <path d="M60 4 112 18v46c0 36-24 60-52 72C32 124 8 100 8 64V18Z" fill="#fff"/>
+  <g clip-path="url(#sh)">
+    <rect x="0" y="0" width="120" height="140" fill="#6d0f1c"/>
+    <path d="M0 0h20v140H0zM40 0h20v140H40zM80 0h20v140H80z" fill="#e0283e" opacity=".9"/>
+    <rect x="0" y="0" width="120" height="44" fill="#1a1012"/>
+  </g>
+  <path d="M60 4 112 18v46c0 36-24 60-52 72C32 124 8 100 8 64V18Z" fill="none" stroke="#c9c6c2" stroke-width="5"/>
+  <text x="60" y="34" text-anchor="middle" font-family="Barlow Condensed,Impact,sans-serif" font-weight="700" font-size="17" fill="#fff" letter-spacing="1.5">Z.P.F.B.C.</text>
+  <circle cx="60" cy="86" r="24" fill="#fff" stroke="#1a1012" stroke-width="2"/>
+  <path d="M60 70l8 6-3 10h-10l-3-10zM45 82l7 5-1 9-7 2-3-8zM75 82l-7 5 1 9 7 2 3-8zM55 99h10l3 7-8 4-8-4z" fill="#1a1012"/>
+</svg>`;
+const SILUETA = `<svg viewBox="0 0 100 110"><circle cx="50" cy="34" r="20"/><path d="M8 110c0-30 18-48 42-48s42 18 42 48z"/></svg>`;
+document.querySelector(".crest-sm").innerHTML = CREST;
+document.querySelector(".crest-sm svg").setAttribute("style", "width:46px;height:54px");
+
+/* ============ Redes ============ */
+const ICON = {
+  Instagram: '<svg viewBox="0 0 24 24"><path d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zm0 2a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3zm5 3.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zm0 2a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM17.5 5.3a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4z"/></svg>',
+  Facebook: '<svg viewBox="0 0 24 24"><path d="M13.5 22v-8h2.7l.4-3.2h-3.1V8.8c0-.9.3-1.6 1.6-1.6h1.7V4.4c-.3 0-1.3-.1-2.5-.1-2.5 0-4.1 1.5-4.1 4.2v2.3H7.4V14h2.8v8z"/></svg>',
+  YouTube: '<svg viewBox="0 0 24 24"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8zM10 15V9l5.2 3z"/></svg>',
+  WhatsApp: '<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .1-1.3c0-.1-.2-.2-.5-.3z"/></svg>'
+};
+$("#socials").innerHTML = C.redes.map(r => `<a href="${esc(r.url)}" target="_blank" rel="noopener">${ICON[r.red] || ""}<span>${esc(r.usuario)}</span></a>`).join("");
+$("#yr").textContent = new Date().getFullYear();
+
+/* ============ Menú móvil ============ */
+const burger = $(".burger"), menu = $("#menu");
+burger.addEventListener("click", () => { const o = menu.classList.toggle("open"); burger.setAttribute("aria-expanded", o); });
+menu.addEventListener("click", e => { if (e.target.closest("a")) { menu.classList.remove("open"); burger.setAttribute("aria-expanded", false); } });
+
+/* ============ Piezas reutilizables ============ */
+const noticias = [...window.NOTICIAS].sort((a, b) => b.fecha.localeCompare(a.fecha));
+const pic = (n, extra = "") => `<div class="pic" data-c="${esc(n.cat)}" ${extra}>${CREST}</div>`;
+const newsCard = n => `<a class="card" href="#noticia-${esc(n.id)}">${pic(n)}<div class="pad"><span class="tag">${esc(n.cat)}</span><h3>${esc(n.titulo)}</h3><span class="muted">${esc(n.resumen)}</span><span class="date">${fecha(n.fecha)}</span></div></a>`;
+const person = p => `<div class="person"><div class="av">${esc(ini(p.nombre))}</div><div><b>${esc(p.nombre)}</b><small>${esc(p.cargo)}</small></div></div>`;
+const head = (titulo, texto, tabs, activo) => `<div class="hero"><div class="wrap pagehead"><h1>${titulo}</h1>${texto ? `<p>${texto}</p>` : ""}${tabs ? `<div class="tabs" role="tablist">${tabs.map(([id, t]) => `<a role="tab" href="#${id}" class="${id === activo ? "on" : ""}" aria-selected="${id === activo}">${t}</a>`).join("")}</div>` : ""}</div></div>`;
+const resClass = (gf, gc) => gf > gc ? "G" : gf < gc ? "P" : "E";
+
+/* ============ Socios: número de activos ============ */
+let sociosActivos = null;
+async function cargarSocios() {
+  if (sociosActivos !== null) return sociosActivos;
+  sociosActivos = C.sociosActivosRespaldo;
+  if (C.sociosCsvUrl) {
+    try {
+      const t = await (await fetch(C.sociosCsvUrl)).text();
+      const filas = t.trim().split(/\r?\n/).map(l => l.split(","));
+      const col = filas[0].findIndex(h => h.trim().toUpperCase() === "ESTADO");
+      if (col >= 0) sociosActivos = filas.slice(1).filter(f => (f[col] || "").trim().toLowerCase() === "activo").length;
+    } catch {}
+  }
+  return sociosActivos;
+}
+function animarNumero(el, fin) {
+  if (!el) return;
+  const t0 = performance.now(), dur = 900;
+  const paso = t => { const k = Math.min(1, (t - t0) / dur); el.textContent = Math.round(fin * (1 - (1 - k) ** 3)).toLocaleString("es-AR"); if (k < 1) requestAnimationFrame(paso); };
+  requestAnimationFrame(paso);
+}
+
+/* ============ Páginas ============ */
+const P = {};
+
+P.inicio = () => {
+  const [d, ...resto] = noticias;
+  const ult = [...window.PRIMERA.fixture].reverse()[0];
+  return `
+  <div class="hero"><div class="wrap home-hero">
+    <div>
+      <h1>Zenón Pereyra Football Club</h1>
+      <p class="lead">El club del pueblo. Fútbol, familia y comunidad: toda la actualidad de la Primera, las Inferiores y la Escuelita.</p>
+      <p style="display:flex;gap:12px;flex-wrap:wrap;margin-top:24px"><a class="btn" href="#socios">Hacete socio</a><a class="btn ghost" href="#futbol-superiores">Ver el plantel</a></p>
+    </div>
+    <div class="crestbig">${CREST}</div>
+  </div></div>
+  <section class="block"><div class="wrap">
+    <div class="secthead"><h2>Últimas noticias</h2><a href="#noticias">Todas las noticias →</a></div>
+    <a class="feature" href="#noticia-${esc(d.id)}">${pic(d)}<div class="pad"><span class="tag">${esc(d.cat)}</span><h2>${esc(d.titulo)}</h2><p class="muted" style="margin:0">${esc(d.resumen)}</p><span class="date">${fecha(d.fecha)}</span></div></a>
+    <div class="strip">
+      <div class="stat"><span>Socios activos</span><b id="cnt-home">–</b><a href="#socios" style="font-weight:600">Asociate →</a></div>
+      <div class="stat alt"><span class="muted">Último partido · Primera</span><div class="match"><span>ZPFC</span><span class="sc">${ult.gf} - ${ult.gc}</span><span style="font-size:20px">${esc(ult.rival)}</span></div><span class="date">${esc(ult.nota || fecha(ult.dia))}</span></div>
+      <div class="stat alt"><span class="muted">Escuelita 2027</span><h3 style="margin:6px 0">Inscripción abierta</h3><a href="#futbol-escuelita" style="font-weight:600;color:var(--rojo)">Más info →</a></div>
+    </div>
+    <div class="grid" style="margin-top:20px">${resto.slice(0, 4).map(newsCard).join("")}</div>
+  </div></section>`;
+};
+P.inicio.after = async () => animarNumero($("#cnt-home"), await cargarSocios());
+
+/* ----- CLUB ----- */
+const TABS_CLUB = [["club-historia", "Historia"], ["club-comision", "Comisión Directiva"], ["club-estatuto", "Estatuto"], ["club-palmares", "Palmarés"], ["club-sede", "Sede y Estadio"]];
+const club = (act, cuerpo) => head("El Club", "", TABS_CLUB, act) + `<section class="block"><div class="wrap">${cuerpo}</div></section>`;
+
+P["club-historia"] = () => { const H = window.HISTORIA; return club("club-historia", `
+  <div class="two"><div><h2>Nuestra historia</h2><p class="sample">Contenido de ejemplo</p><p style="font-size:18px">${esc(H.intro)}</p>
+  <ol class="timeline">${H.hitos.map(h => `<li><b>${esc(h.anio)}</b>${esc(h.texto)}</li>`).join("")}</ol></div>
+  <div><h2>Palmarés</h2><div style="display:grid;gap:10px;margin-bottom:28px">${window.PALMARES.map(t => `<a class="person" style="text-decoration:none" href="#titulo-${esc(t.id)}"><div class="av" style="background:var(--rojo)">${t.anio % 100 < 10 ? "0" : ""}${t.anio % 100}</div><div><b>${esc(t.titulo)}</b><small>${t.anio} · ${esc(t.torneo)}</small></div></a>`).join("")}</div>
+  <h2>Menciones especiales</h2><div style="display:grid;gap:10px">${H.menciones.map(m => `<div class="benef"><div><b>${esc(m.nombre)}</b>${esc(m.texto)}</div></div>`).join("")}</div></div></div>`); };
+
+P["club-comision"] = () => club("club-comision", `<h2>Comisión Directiva</h2><p class="sample">Nombres de ejemplo</p><div class="people">${window.COMISION.map(person).join("")}</div>`);
+
+P["club-estatuto"] = () => { const E = window.ESTATUTO; return club("club-estatuto", `<h2>Estatuto social</h2><p style="max-width:65ch">${esc(E.estado)}</p>
+  ${E.pdf ? `<p><a class="btn" href="${esc(E.pdf)}" target="_blank">Ver estatuto completo (PDF)</a></p>` : ""}
+  <div class="benef" style="margin-top:20px">${E.capitulos.map(c => `<div><b>${esc(c.t)}</b>${esc(c.r)}</div>`).join("")}</div>`); };
+
+P["club-palmares"] = () => club("club-palmares", `<h2>Palmarés y títulos</h2><p class="sample">Títulos de ejemplo</p>
+  <div class="grid">${window.PALMARES.map(t => `<a class="card" href="#titulo-${esc(t.id)}"><div class="pic" style="aspect-ratio:3/2"><span style="position:relative;z-index:1;font:700 72px var(--head);color:#fff">${t.anio}</span></div><div class="pad"><span class="tag">${esc(t.torneo)}</span><h3>${esc(t.titulo)}</h3><span class="muted">${esc(t.resumen)}</span><span style="color:var(--rojo);font-weight:600">Leer la historia →</span></div></a>`).join("")}</div>`);
+
+P["club-sede"] = () => { const S = window.SEDE; const box = (x, extra) => `<div class="card"><div class="pic" style="aspect-ratio:2/1">${CREST}</div><div class="pad"><h3>${esc(x.nombre)}</h3><p style="margin:0">${esc(x.texto)}</p><p class="muted" style="margin:6px 0 0">${esc(x.direccion)}<br>${esc(extra)}</p></div></div>`;
+  return club("club-sede", `<h2>Sede y Estadio</h2><p class="sample">Datos de ejemplo</p><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))">${box(S.sede, S.sede.horario)}${box(S.estadio, S.estadio.capacidad)}</div>
+  <p style="margin-top:24px"><a class="btn" href="${esc(S.mapa)}" target="_blank" rel="noopener">Cómo llegar (Google Maps)</a></p>`); };
+
+P.titulo = id => { const t = window.PALMARES.find(x => x.id === id); if (!t) return null;
+  return `<div class="hero"><div class="wrap pagehead" style="padding-block-end:40px"><a class="back" href="#club-palmares">← Palmarés</a><p class="tag" style="color:#ffb3bd;margin:16px 0 4px">${t.anio} · ${esc(t.torneo)}</p><h1>${esc(t.titulo)}</h1><p>${esc(t.resumen)}</p></div></div>
+  <div class="wrap"><article>${t.cuerpo.map(p => `<p>${esc(p)}</p>`).join("")}</article></div>`; };
+
+/* ----- FÚTBOL ----- */
+const TABS_FUT = [["futbol-superiores", "Divisiones Superiores"], ["futbol-inferiores", "Divisiones Inferiores"], ["futbol-escuelita", "Escuelita / Infantiles"]];
+const futbol = (act, cuerpo) => head("Fútbol", "", TABS_FUT, act) + `<section class="block"><div class="wrap">${cuerpo}</div></section>`;
+const tablaPos = filas => `<div class="scroll"><table><thead><tr><th class="n">#</th><th>Equipo</th><th class="n">PJ</th><th class="n hide-s">G</th><th class="n hide-s">E</th><th class="n hide-s">P</th><th class="n hide-s">GF</th><th class="n hide-s">GC</th><th class="n">DG</th><th class="n">Pts</th></tr></thead><tbody>
+  ${filas.map((f, i) => `<tr class="${f.nos ? "nos" : ""}"><td class="n">${i + 1}</td><td>${esc(f.equipo)}</td><td class="n">${f.pj}</td><td class="n hide-s">${f.g}</td><td class="n hide-s">${f.e}</td><td class="n hide-s">${f.p}</td><td class="n hide-s">${f.gf}</td><td class="n hide-s">${f.gc}</td><td class="n">${f.gf - f.gc > 0 ? "+" : ""}${f.gf - f.gc}</td><td class="n"><b>${f.g * 3 + f.e}</b></td></tr>`).join("")}</tbody></table></div>`;
+const fixtureT = filas => `<div class="scroll"><table><thead><tr><th class="n">Fecha</th><th class="hide-s">Día</th><th>Partido</th><th class="n">Resultado</th></tr></thead><tbody>
+  ${filas.map(f => `<tr><td class="n">${esc(f.fecha)}</td><td class="hide-s">${f.dia ? fecha(f.dia) : ""}</td><td>${f.local ? "<b>ZPFC</b> vs " + esc(f.rival) : esc(f.rival) + " vs <b>ZPFC</b>"}${f.nota ? `<br><small class="muted">${esc(f.nota)}</small>` : ""}</td><td class="n"><span class="res ${resClass(f.gf, f.gc)}">${f.gf}-${f.gc}</span></td></tr>`).join("")}</tbody></table></div>`;
+
+P["futbol-superiores"] = () => { const D = window.PRIMERA;
+  const pos = ["Arquero", "Defensor", "Mediocampista", "Delantero"];
+  const plural = { Arquero: "Arqueros", Defensor: "Defensores", Mediocampista: "Mediocampistas", Delantero: "Delanteros" };
+  const card = j => `<div class="player"><div class="ph"><span class="num">${j.n}</span>${SILUETA}</div><div class="pad"><h3>${esc(j.nombre)}</h3><dl><dt>Posición</dt><dd>${esc(j.pos)}</dd><dt>Edad</dt><dd>${j.edad} años</dd><dt>Altura</dt><dd>${j.altura.toFixed(2).replace(".", ",")} m</dd></dl></div></div>`;
+  return futbol("futbol-superiores", `
+  <div class="secthead"><h2>Primera división · Plantel 2026</h2></div><p class="sample">Plantel, resultados y tabla de ejemplo</p>
+  ${pos.map(p => `<h3 class="posgroup">${plural[p]}</h3><div class="players">${D.plantel.filter(j => j.pos === p).map(card).join("")}</div>`).join("")}
+  <h2 style="margin-top:48px">Cuerpo técnico</h2><div class="people">${D.cuerpoTecnico.map(person).join("")}</div>
+  <h2 style="margin-top:48px">Tabla de posiciones</h2><p class="muted" style="margin-top:-6px">Fase regular 2026 · temporada finalizada</p>${tablaPos(D.tabla)}<h2 style="margin-top:48px">Fixture 2026</h2>${fixtureT(D.fixture)}`); };
+
+let divSel = 0;
+P["futbol-inferiores"] = () => { const L = window.INFERIORES, d = L[divSel] || L[0];
+  const notas = noticias.filter(n => n.division === d.div || (n.cat === "Inferiores" && !n.division));
+  const tabla = d.tabla.map(([equipo, pj, pts]) => `<tr class="${equipo.startsWith("Zenón") ? "nos" : ""}"><td>${esc(equipo)}</td><td class="n">${pj}</td><td class="n"><b>${pts}</b></td></tr>`).join("");
+  return futbol("futbol-inferiores", `<h2>Divisiones Inferiores</h2><p class="sample">Datos de ejemplo</p>
+  <div class="chips" role="tablist">${L.map((x, i) => `<button data-div="${i}" class="${i === divSel ? "on" : ""}">${esc(x.div)} <small style="opacity:.7">${esc(x.cat)}</small></button>`).join("")}</div>
+  <h3 class="posgroup">${esc(d.div)} división · ${esc(d.cat)}</h3>
+  <div class="people">${person({ nombre: d.dt, cargo: "Director técnico" })}${person({ nombre: d.ayudante, cargo: "Ayudante" })}</div>
+  <div class="two" style="margin-top:32px"><div><h3>Fixture</h3>${fixtureT(d.fixture.map(([rival, local, gf, gc], i) => ({ fecha: i + 1, rival, local, gf, gc })))}</div>
+  <div><h3>Posiciones</h3><table><thead><tr><th>Equipo</th><th class="n">PJ</th><th class="n">Pts</th></tr></thead><tbody>${tabla}</tbody></table></div></div>
+  <h3 style="margin-top:40px">Noticias de Inferiores</h3><div class="grid">${(notas.length ? notas : noticias.filter(n => n.cat === "Inferiores")).map(newsCard).join("") || '<p class="muted">Todavía no hay noticias.</p>'}</div>`); };
+P["futbol-inferiores"].after = () => document.querySelectorAll("[data-div]").forEach(b => b.addEventListener("click", () => { divSel = +b.dataset.div; render(); }));
+
+P["futbol-escuelita"] = () => { const E = window.ESCUELITA;
+  return futbol("futbol-escuelita", `<div class="two"><div><h2>Escuelita de fútbol</h2><p style="font-size:18px">${esc(E.texto)}</p>
+  <div class="chips">${E.grupos.map(g => `<button tabindex="-1" style="cursor:default">${esc(g)}</button>`).join("")}</div>
+  ${C.whatsapp ? `<a class="btn" href="https://wa.me/${esc(C.whatsapp)}?text=${encodeURIComponent("Hola! Quiero inscribir a mi hijo/a en la Escuelita")}" target="_blank" rel="noopener">Inscribir por WhatsApp</a>` : `<a class="btn" href="#noticia-inscripcion-escuelita-2027">Cómo inscribirse</a>`}</div>
+  <div><h2>Profes</h2><p class="sample">Nombres de ejemplo</p><div class="people" style="grid-template-columns:1fr">${E.cuerpoTecnico.map(person).join("")}</div></div></div>
+  <h2 style="margin-top:48px">Noticias de la Escuelita</h2><div class="grid">${noticias.filter(n => n.cat === "Escuelita").map(newsCard).join("")}</div>`); };
+
+/* ----- NOTICIAS ----- */
+let pag = 0; const POR_PAG = 5;
+P.noticias = () => { const total = Math.ceil(noticias.length / POR_PAG), lista = noticias.slice(pag * POR_PAG, pag * POR_PAG + POR_PAG);
+  return head("Noticias", "Toda la actualidad deportiva e institucional del club.") + `<section class="block"><div class="wrap">
+  <div class="grid">${lista.map(newsCard).join("")}</div>
+  ${total > 1 ? `<div class="pager">${pag > 0 ? `<button data-p="${pag - 1}">← Más recientes</button>` : ""}${[...Array(total)].map((_, i) => `<button data-p="${i}" class="${i === pag ? "on" : ""}" aria-label="Página ${i + 1}">${i + 1}</button>`).join("")}${pag < total - 1 ? `<button data-p="${pag + 1}">Ver anteriores →</button>` : ""}</div>` : ""}
+  </div></section>`; };
+P.noticias.after = () => document.querySelectorAll("[data-p]").forEach(b => b.addEventListener("click", () => { pag = +b.dataset.p; render(); scrollTo(0, 0); }));
+
+P.noticia = id => { const n = noticias.find(x => x.id === id); if (!n) return null;
+  return `<div class="hero"><div class="wrap pagehead" style="padding-block-end:40px;max-width:900px"><a class="back" href="#noticias">← Noticias</a><p class="tag" style="color:#ffb3bd;margin:16px 0 4px">${esc(n.cat)} · ${fecha(n.fecha)}</p><h1>${esc(n.titulo)}</h1><p style="font-size:19px">${esc(n.resumen)}</p></div></div>
+  <div class="wrap"><article>${pic(n, 'style="border-radius:14px;margin-bottom:24px"')}${n.cuerpo.map(p => `<p>${esc(p)}</p>`).join("")}
+  <div class="comments"><h2>Comentarios</h2><p class="sample">Por ahora los comentarios se guardan solo en este navegador (prueba).</p>
+  <form id="cform"><input id="cnom" placeholder="Tu nombre" maxlength="40" required><textarea id="ctxt" placeholder="Escribí tu comentario…" maxlength="600" required></textarea><button type="submit" style="justify-self:start">Publicar comentario</button></form>
+  <div id="clist"></div></div></article></div>`; };
+P.noticia.after = id => {
+  const key = "zpfc-com-" + id;
+  const pintar = () => { const l = store.get(key, []); $("#clist").innerHTML = l.length ? l.map(c => `<div class="comment"><b>${esc(c.n)}</b> <span class="date">· ${esc(c.f)}</span><p style="margin:4px 0 0">${esc(c.t)}</p></div>`).join("") : '<p class="muted">Sé el primero en comentar.</p>'; };
+  $("#cform").addEventListener("submit", e => { e.preventDefault(); const l = store.get(key, []); const d = new Date();
+    l.unshift({ n: $("#cnom").value.trim(), t: $("#ctxt").value.trim(), f: `${d.getDate()} ${MESES[d.getMonth()]} ${d.getFullYear()}` }); store.set(key, l); $("#ctxt").value = ""; pintar(); });
+  pintar();
+};
+
+/* ----- SOCIOS ----- */
+let socio = store.get("zpfc-socio", null);
+P.socios = () => `<div class="hero"><div class="wrap">
+  <div class="pagehead" style="padding-bottom:0"><h1>Socios</h1><p>Ser socio es la forma de sostener al club y disfrutarlo más.</p></div>
+  <div class="counter">
+    <div><div class="big" id="cnt-soc">–</div><div class="lbl">socios activos</div>
+      ${socio ? `<p style="margin:12px 0 0;font:600 20px var(--head)">${esc(socio.nombre)} · Socio N° ${socio.nro}</p>` : ""}</div>
+    <div style="display:grid;gap:14px">
+      <button id="asociate" style="font-size:20px;padding:16px 30px">Asociate</button>
+      ${socio ? `<button id="cuotas" class="btn ghost">Consultá el estado de tu/s cuota/s</button><button id="salir" class="btn ghost" style="border-width:1px;font-size:14px;padding:8px 14px;min-height:36px">Salir</button>`
+        : `<div class="login"><b>¿Ya sos socio?</b><form id="lform"><input id="dni" inputmode="numeric" placeholder="Tu DNI" aria-label="DNI" required><button type="submit">Ingresar</button></form><small style="opacity:.75">Prueba: DNI 30111222 o 40555666</small></div>`}
+    </div>
+  </div></div></div>
+  <section class="block"><div class="wrap"><h2>Beneficios</h2><p class="sample">Beneficios de ejemplo</p>
+  <div class="benef">${window.BENEFICIOS.map(b => `<div><b>${esc(b.t)}</b>${esc(b.d)}</div>`).join("")}</div>
+  <h2 style="margin-top:48px">Novedades para socios</h2><div class="grid">${noticias.filter(n => n.socios).map(newsCard).join("")}</div></div></section>`;
+P.socios.after = async () => {
+  const modal = html => { const m = document.createElement("div"); m.className = "modal"; m.innerHTML = `<div role="dialog" aria-modal="true">${html}<p style="margin:18px 0 0"><button class="cerrar">Cerrar</button></p></div>`; document.body.append(m);
+    m.addEventListener("click", e => { if (e.target === m || e.target.closest(".cerrar")) m.remove(); }); m.querySelector(".cerrar").focus(); };
+  $("#asociate").addEventListener("click", () => modal(`<h2>Asociate al club</h2><p>Completá tus datos en la secretaría o escribinos por WhatsApp y te enviamos el formulario.</p>${C.whatsapp ? `<a class="btn" target="_blank" rel="noopener" href="https://wa.me/${esc(C.whatsapp)}?text=${encodeURIComponent("Hola! Quiero asociarme al club")}">Escribir por WhatsApp</a>` : `<p class="sample">Falta cargar el WhatsApp del club en la configuración.</p>`}`));
+  const f = $("#lform");
+  if (f) f.addEventListener("submit", e => { e.preventDefault(); const s = window.SOCIOS_DEMO[$("#dni").value.replace(/\D/g, "")];
+    if (!s) return modal(`<h2>No encontramos ese DNI</h2><p>Revisá el número o consultá en la secretaría.</p>`); socio = s; store.set("zpfc-socio", s); render(); });
+  if (socio) {
+    $("#cuotas").addEventListener("click", () => modal(`<h2>Tus cuotas</h2><p class="muted">Socio N° ${socio.nro} · ${esc(socio.nombre)}</p><table><tbody>${socio.cuotas.map(([m, e]) => `<tr><td>${esc(m)}</td><td class="${e === "Pagada" ? "ok" : "pend"}">${esc(e)}</td></tr>`).join("")}</tbody></table>`));
+    $("#salir").addEventListener("click", () => { socio = null; store.set("zpfc-socio", null); render(); });
+  }
+  animarNumero($("#cnt-soc"), await cargarSocios());
+};
+
+/* ----- TIENDA ----- */
+P.tienda = () => head("Tienda oficial", "Camisetas, buzos, camperas y accesorios del club.") + `<section class="block"><div class="wrap">
+  <div class="feature" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)"><div class="pic" style="min-height:320px">${CREST}</div>
+  <div class="pad"><h2>Próximamente</h2><p class="muted" style="margin:0">Estamos preparando la tienda online. Mientras tanto, consultá por los artículos disponibles.</p>
+  <p>${C.tiendaUrl ? `<a class="btn" href="${esc(C.tiendaUrl)}" target="_blank" rel="noopener">Ir a la tienda</a>` : `<a class="btn" href="#socios">Ver descuentos para socios</a>`}</p></div></div></div></section>`;
+
+/* ============ Ruteo por #hash ============ */
+function render() {
+  const h = (location.hash || "#inicio").slice(1) || "inicio";
+  let html = null, after = null, arg = null;
+  if (P[h]) { html = P[h](); after = P[h].after; }
+  else if (h === "club") { location.hash = "club-historia"; return; }
+  else if (h === "futbol") { location.hash = "futbol-superiores"; return; }
+  else if (h.startsWith("noticia-")) { arg = h.slice(8); html = P.noticia(arg); after = P.noticia.after; }
+  else if (h.startsWith("titulo-")) { html = P.titulo(h.slice(7)); }
+  if (!html) { html = P.inicio(); after = P.inicio.after; }
+  $("#app").innerHTML = html;
+  const sec = h.split("-")[0];
+  const s = h.startsWith("noticia") ? "noticias" : h.startsWith("titulo") ? "club" : sec;
+  document.querySelectorAll("nav a").forEach(a => a.classList.toggle("on", a.dataset.s === s));
+  if (after) after(arg);
+}
+addEventListener("hashchange", () => { render(); scrollTo(0, 0); });
+render();
+}
