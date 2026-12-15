@@ -7,7 +7,7 @@
 
 window.CLUB = {
   nombre: "Zenón Pereyra Football Club",
-  corto: "Zenón Pereyra F.C.",
+  corto: "Zenón Pereyra F.B.C.",
   sigla: "ZPFBC",
   localidad: "Zenón Pereyra, Santa Fe",
 
@@ -21,9 +21,9 @@ window.CLUB = {
   tiendaUrl: "",
 
   redes: [
-    { red: "Instagram", usuario: "@zenonpereyrafc", url: "https://instagram.com/" },
-    { red: "Facebook", usuario: "Zenón Pereyra F.C.", url: "https://facebook.com/" },
-    { red: "YouTube", usuario: "ZPFC TV", url: "https://youtube.com/" },
+    { red: "Instagram", usuario: "@zenonpereyrafbc", url: "https://instagram.com/" },
+    { red: "Facebook", usuario: "Zenón Pereyra F.B.C.", url: "https://facebook.com/" },
+    { red: "YouTube", usuario: "ZPFBC TV", url: "https://youtube.com/" },
     { red: "WhatsApp", usuario: "Secretaría", url: "https://wa.me/" }
   ]
 };
@@ -40,21 +40,21 @@ window.NOTICIAS = [
     resumen: "Chicos y chicas de 4 a 12 años pueden sumarse. Los entrenamientos arrancan en marzo.",
     cuerpo: ["La Escuelita de fútbol vuelve en marzo con grupos por edad. La inscripción se hace en la secretaría del club o por WhatsApp.",
              "Se pide apto físico y fotocopia del DNI. Los hijos de socios tienen bonificación en la cuota mensual."] },
-  { id: "primera-semifinal", fecha: "2026-11-23", cat: "Primera",
-    titulo: "La Primera cerró el año en semifinales",
-    resumen: "El equipo cayó por penales tras un gran partido y terminó entre los cuatro mejores del torneo.",
-    cuerpo: ["En un partido parejo, la Primera igualó 1 a 1 en los 90 minutos y la serie se definió desde el punto penal.",
+  { id: "primera-final-ascenso", fecha: "2026-11-23", cat: "Primera",
+    titulo: "La Primera jugó la final del Playoff de Ascenso",
+    resumen: "El equipo cayó en la final tras eliminar en semifinales y cerró un gran año.",
+    cuerpo: ["Después de superar la semifinal, la Primera llegó a la final del Playoff de Ascenso, donde no pudo quedarse con el ascenso.",
              "Más allá del resultado, el cuerpo técnico destacó el crecimiento del plantel y la cantidad de juveniles que debutaron este año."] },
   { id: "socios-sorteo-camiseta", fecha: "2026-11-15", cat: "Socios",
     titulo: "Sorteo entre socios con la cuota al día",
     resumen: "Se sortearon camisetas oficiales y entradas para toda la temporada entre los socios activos.",
     cuerpo: ["El sorteo se realizó en vivo por las redes del club. Los ganadores pueden retirar sus premios en la sede de lunes a viernes.",
              "Recordamos que para participar de los beneficios hay que tener la cuota al día."], socios: true },
-  { id: "quinta-campeon", fecha: "2026-11-08", cat: "Inferiores",
-    titulo: "¡La Quinta es campeona!",
-    resumen: "Los chicos de Quinta división ganaron la final y dieron la vuelta olímpica en casa.",
-    cuerpo: ["Con un 2 a 0 en la final, la Quinta se consagró campeona del torneo de inferiores ante su gente.",
-             "Felicitaciones a jugadores, cuerpo técnico y familias por el esfuerzo de todo el año."], division: "Quinta" },
+  { id: "septima-campeon", fecha: "2026-11-08", cat: "Inferiores",
+    titulo: "¡La Séptima es campeona!",
+    resumen: "Los chicos de Séptima división ganaron la final y dieron la vuelta olímpica en casa.",
+    cuerpo: ["Con un 2 a 0 en la final, la Séptima se consagró campeona del torneo de inferiores ante su gente.",
+             "Felicitaciones a jugadores, cuerpo técnico y familias por el esfuerzo de todo el año."], division: "Séptima" },
   { id: "obra-vestuarios", fecha: "2026-10-28", cat: "Institucional",
     titulo: "Avanza la obra de los nuevos vestuarios",
     resumen: "Se terminó la estructura y ahora comienzan las instalaciones sanitarias.",
@@ -70,10 +70,10 @@ window.NOTICIAS = [
     resumen: "Pronto vas a poder consultar tu número de socio y el estado de tus cuotas desde la web.",
     cuerpo: ["Estamos trabajando en un acceso para socios dentro de la página del club.",
              "Mientras tanto, podés consultar tu situación en la secretaría."], socios: true },
-  { id: "septima-goleada", fecha: "2026-09-20", cat: "Inferiores",
-    titulo: "Séptima: triunfo amplio y punta del grupo",
-    resumen: "La Séptima ganó 4 a 1 y quedó primera en su zona.",
-    cuerpo: ["Buen funcionamiento colectivo y goles repartidos para la Séptima división, que se afirma en lo más alto."], division: "Séptima" }
+  { id: "novena-goleada", fecha: "2026-09-20", cat: "Inferiores",
+    titulo: "Novena: triunfo amplio y punta del grupo",
+    resumen: "La Novena ganó 4 a 1 y quedó primera en su zona.",
+    cuerpo: ["Buen funcionamiento colectivo y goles repartidos para la Novena división, que se afirma en lo más alto."], division: "Novena" }
 ];
 
 /* ---------- CLUB ---------- */
@@ -93,18 +93,23 @@ window.HISTORIA = {
   ]
 };
 
-window.COMISION = [
-  { cargo: "Presidente", nombre: "Raúl Giménez" },
-  { cargo: "Vicepresidente", nombre: "Marcela Ferreyra" },
-  { cargo: "Secretario", nombre: "Diego Martínez" },
-  { cargo: "Prosecretaria", nombre: "Lucía Bertolotti" },
-  { cargo: "Tesorero", nombre: "Hernán Rossi" },
-  { cargo: "Protesorero", nombre: "Pablo Acosta" },
-  { cargo: "Vocal titular", nombre: "Sergio Peralta" },
-  { cargo: "Vocal titular", nombre: "Carina Molina" },
-  { cargo: "Vocal suplente", nombre: "Matías Ledesma" },
-  { cargo: "Revisor de cuentas", nombre: "Jorge Castro" }
-];
+window.COMISION = {
+  periodo: "2027–2028",
+  cargos: [
+    { cargo: "Presidente", nombres: ["Emanuel Hein"] },
+    { cargo: "Vicepresidente", nombres: ["Gonzalo Caro"] },
+    { cargo: "Secretaria", nombres: ["Ivana Astudillo"] },
+    { cargo: "Prosecretaria", nombres: ["Maribel Benitez"] },
+    { cargo: "Tesorero", nombres: ["Daniel Ballarino"] },
+    { cargo: "Protesorera", nombres: ["M. Florencia Mendoza"] },
+    { cargo: "Vocales titulares", nombres: ["Cristian Areco", "Luciano Cabrera Mogni", "Milagros Turina"] },
+    { cargo: "Vocales suplentes", nombres: ["Alejandra Mendoza", "Mercedes Pansa"] },
+    { cargo: "Síndicos", nombres: ["Adriana Ferreyra", "Rafael Gomez"], cada: ["Síndica", "Síndico"] },
+    { cargo: "Revisor de cuentas", nombres: ["Andrés Giordano"] },
+    { cargo: "Revisor suplente", nombres: ["Jorge Arias"] }
+  ],
+  colaboradores: ["Yanina Gentinetti", "Laura Godoy", "Ignacio Mendoza", "Atahualpa Kohner", "Sergio Bassi"]
+};
 
 window.ESTATUTO = {
   estado: "El estatuto está en proceso de digitalización. Mientras tanto, se puede consultar una copia en la secretaría del club.",
@@ -120,7 +125,7 @@ window.ESTATUTO = {
 };
 
 window.PALMARES = [
-  { id: "liga-2026-quinta", anio: 2026, titulo: "Campeón Quinta división", torneo: "Torneo de Inferiores",
+  { id: "liga-2026-septima", anio: 2026, titulo: "Campeón Séptima división", torneo: "Torneo de Inferiores",
     resumen: "Final ganada 2 a 0 en casa.", cuerpo: ["Texto de ejemplo: el camino al título, los partidos clave, el plantel y el cuerpo técnico.", "Podés sumar fotos y testimonios de los protagonistas."] },
   { id: "liga-2019", anio: 2019, titulo: "Campeón de Liga", torneo: "Primera división",
     resumen: "Un torneo regular de punta a punta.", cuerpo: ["Texto de ejemplo: resumen de la campaña, la final y la formación campeona."] },
@@ -166,45 +171,40 @@ window.PRIMERA = {
     { cargo: "Entrenador de arqueros", nombre: "Pedro Domínguez" },
     { cargo: "Kinesióloga", nombre: "Florencia Medina" }
   ],
-  fixture: [
-    { fecha: 1, dia: "2026-04-05", local: true, rival: "Deportivo Norte", gf: 2, gc: 1 },
-    { fecha: 2, dia: "2026-04-12", local: false, rival: "Atlético Unión", gf: 0, gc: 0 },
-    { fecha: 3, dia: "2026-04-19", local: true, rival: "Sportivo Central", gf: 3, gc: 1 },
-    { fecha: 4, dia: "2026-04-26", local: false, rival: "Club Independiente", gf: 1, gc: 2 },
-    { fecha: 5, dia: "2026-05-03", local: true, rival: "Juventud Rural", gf: 2, gc: 0 },
-    { fecha: 6, dia: "2026-05-10", local: false, rival: "Social y Deportivo Sur", gf: 1, gc: 1 },
-    { fecha: 7, dia: "2026-05-17", local: true, rival: "Atlético Progreso", gf: 4, gc: 2 },
-    { fecha: 8, dia: "2026-05-24", local: false, rival: "Deportivo Norte", gf: 1, gc: 0 },
-    { fecha: 9, dia: "2026-05-31", local: true, rival: "Atlético Unión", gf: 2, gc: 2 },
-    { fecha: 10, dia: "2026-06-07", local: false, rival: "Sportivo Central", gf: 0, gc: 1 },
-    { fecha: "Cuartos", dia: "2026-11-09", local: true, rival: "Club Independiente", gf: 2, gc: 1 },
-    { fecha: "Semi", dia: "2026-11-22", local: false, rival: "Juventud Rural", gf: 1, gc: 1, nota: "Perdió 3-4 por penales" }
+  // Torneos de la temporada (cada uno es una pestaña). En el fixture: [fecha, día, ¿local?, rival, goles a favor, goles en contra]
+  torneos: [
+    { nombre: "Apertura",
+      fixture: [[1,"2026-03-08",true,"Deportivo Norte",2,1],[2,"2026-03-15",false,"Atlético Unión",0,0],[3,"2026-03-22",true,"Sportivo Central",3,1],[4,"2026-03-29",false,"Club Independiente",1,2],[5,"2026-04-05",true,"Juventud Rural",2,0],[6,"2026-04-12",false,"Social y Deportivo Sur",1,1],[7,"2026-04-19",true,"Atlético Progreso",4,2]],
+      tabla: [["Zenón Pereyra F.B.C.",7,4,2,1,13,7],["Juventud Rural",7,4,1,2,11,7],["Club Independiente",7,4,1,2,10,8],["Sportivo Central",7,3,2,2,9,9],["Atlético Unión",7,2,3,2,8,8],["Deportivo Norte",7,2,1,4,7,10],["Atlético Progreso",7,1,2,4,8,12],["Social y Deportivo Sur",7,1,2,4,5,10]] },
+    { nombre: "Clausura",
+      fixture: [[1,"2026-05-17",false,"Deportivo Norte",1,0],[2,"2026-05-24",true,"Atlético Unión",2,2],[3,"2026-05-31",false,"Sportivo Central",0,1],[4,"2026-06-07",true,"Club Independiente",2,1],[5,"2026-06-14",false,"Juventud Rural",1,3],[6,"2026-06-21",true,"Social y Deportivo Sur",3,0],[7,"2026-06-28",false,"Atlético Progreso",2,2]],
+      tabla: [["Juventud Rural",7,5,1,1,14,6],["Sportivo Central",7,4,2,1,10,6],["Zenón Pereyra F.B.C.",7,3,2,2,11,9],["Club Independiente",7,3,1,3,9,9],["Atlético Unión",7,2,3,2,9,9],["Atlético Progreso",7,2,2,3,8,10],["Deportivo Norte",7,2,1,4,6,10],["Social y Deportivo Sur",7,1,0,6,4,12]] },
+    { nombre: "Reválida",
+      fixture: [[1,"2026-08-16",true,"Sportivo Central",1,0],[2,"2026-08-23",false,"Juventud Rural",1,1],[3,"2026-08-30",true,"Club Independiente",2,0],[4,"2026-09-06",false,"Atlético Unión",0,1],[5,"2026-09-13",true,"Deportivo Norte",3,1]],
+      tabla: [["Zenón Pereyra F.B.C.",5,3,1,1,7,3],["Juventud Rural",5,3,1,1,8,5],["Atlético Unión",5,2,2,1,6,5],["Club Independiente",5,2,0,3,5,7],["Sportivo Central",5,1,1,3,4,6],["Deportivo Norte",5,1,1,3,5,9]] }
   ],
-  tabla: [
-    { equipo: "Juventud Rural", pj: 10, g: 7, e: 2, p: 1, gf: 19, gc: 8 },
-    { equipo: "Zenón Pereyra F.C.", pj: 10, g: 5, e: 3, p: 2, gf: 16, gc: 10, nos: true },
-    { equipo: "Club Independiente", pj: 10, g: 5, e: 2, p: 3, gf: 14, gc: 11 },
-    { equipo: "Sportivo Central", pj: 10, g: 4, e: 3, p: 3, gf: 13, gc: 12 },
-    { equipo: "Atlético Unión", pj: 10, g: 3, e: 4, p: 3, gf: 12, gc: 12 },
-    { equipo: "Deportivo Norte", pj: 10, g: 3, e: 2, p: 5, gf: 10, gc: 14 },
-    { equipo: "Atlético Progreso", pj: 10, g: 2, e: 2, p: 6, gf: 9, gc: 17 },
-    { equipo: "Social y Deportivo Sur", pj: 10, g: 1, e: 2, p: 7, gf: 7, gc: 16 }
+  // Playoffs: [instancia, día, ¿local?, rival, GF, GC, nota]
+  playoffs: [
+    ["Semifinal · ida","2026-10-25",false,"Sportivo Central",1,1,""],
+    ["Semifinal · vuelta","2026-11-01",true,"Sportivo Central",2,0,"Zenón Pereyra F.B.C. pasa a la final"],
+    ["Final · ida","2026-11-15",true,"Juventud Rural",1,1,""],
+    ["Final · vuelta","2026-11-22",false,"Juventud Rural",1,2,"Juventud Rural asciende · Zenón Pereyra F.B.C. subcampeón"]
   ]
 };
 
 window.INFERIORES = [
-  { div: "Cuarta", cat: "Sub-20", dt: "Gustavo Ramírez", ayudante: "Leandro Pérez",
-    fixture: [["Deportivo Norte", true, 3, 1], ["Atlético Unión", false, 1, 1], ["Sportivo Central", true, 2, 0], ["Juventud Rural", false, 0, 2]],
-    tabla: [["Zenón Pereyra F.C.", 4, 7], ["Juventud Rural", 4, 7], ["Sportivo Central", 4, 6], ["Atlético Unión", 4, 4], ["Deportivo Norte", 4, 1]] },
-  { div: "Quinta", cat: "Sub-17", dt: "Daniel Correa", ayudante: "Iván Suárez",
-    fixture: [["Atlético Progreso", true, 2, 0], ["Club Independiente", false, 3, 2], ["Juventud Rural", true, 1, 0], ["Final: Sportivo Central", true, 2, 0]],
-    tabla: [["Zenón Pereyra F.C.", 4, 12], ["Sportivo Central", 4, 9], ["Club Independiente", 4, 6], ["Juventud Rural", 4, 3], ["Atlético Progreso", 4, 0]] },
-  { div: "Sexta", cat: "Sub-15", dt: "Mariano Torres", ayudante: "Claudio Rey",
-    fixture: [["Atlético Unión", true, 1, 1], ["Deportivo Norte", false, 0, 1], ["Social y Deportivo Sur", true, 2, 1]],
-    tabla: [["Deportivo Norte", 3, 7], ["Atlético Unión", 3, 5], ["Zenón Pereyra F.C.", 3, 4], ["Social y Deportivo Sur", 3, 0]] },
-  { div: "Séptima", cat: "Sub-13", dt: "Federico Aguirre", ayudante: "Natalia Gómez",
+  { div: "Novena", cat: "Categorías 2016-2017", dt: "Federico Aguirre", ayudante: "Natalia Gómez",
     fixture: [["Club Independiente", true, 4, 1], ["Atlético Progreso", false, 2, 2], ["Juventud Rural", true, 3, 0]],
-    tabla: [["Zenón Pereyra F.C.", 3, 7], ["Atlético Progreso", 3, 5], ["Club Independiente", 3, 3], ["Juventud Rural", 3, 1]] }
+    tabla: [["Zenón Pereyra F.B.C.", 3, 7], ["Atlético Progreso", 3, 5], ["Club Independiente", 3, 3], ["Juventud Rural", 3, 1]] },
+  { div: "Octava", cat: "Categorías 2014-2015", dt: "Mariano Torres", ayudante: "Claudio Rey",
+    fixture: [["Atlético Unión", true, 1, 1], ["Deportivo Norte", false, 0, 1], ["Social y Deportivo Sur", true, 2, 1]],
+    tabla: [["Deportivo Norte", 3, 7], ["Atlético Unión", 3, 5], ["Zenón Pereyra F.B.C.", 3, 4], ["Social y Deportivo Sur", 3, 0]] },
+  { div: "Séptima", cat: "Categorías 2012-2013", dt: "Daniel Correa", ayudante: "Iván Suárez",
+    fixture: [["Atlético Progreso", true, 2, 0], ["Club Independiente", false, 3, 2], ["Juventud Rural", true, 1, 0], ["Final: Sportivo Central", true, 2, 0]],
+    tabla: [["Zenón Pereyra F.B.C.", 4, 12], ["Sportivo Central", 4, 9], ["Club Independiente", 4, 6], ["Juventud Rural", 4, 3], ["Atlético Progreso", 4, 0]] },
+  { div: "Sexta", cat: "Categorías 2010-2011", dt: "Gustavo Ramírez", ayudante: "Leandro Pérez",
+    fixture: [["Deportivo Norte", true, 3, 1], ["Atlético Unión", false, 1, 1], ["Sportivo Central", true, 2, 0], ["Juventud Rural", false, 0, 2]],
+    tabla: [["Zenón Pereyra F.B.C.", 4, 7], ["Juventud Rural", 4, 7], ["Sportivo Central", 4, 6], ["Atlético Unión", 4, 4], ["Deportivo Norte", 4, 1]] }
 ];
 
 window.ESCUELITA = {

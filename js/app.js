@@ -12,22 +12,9 @@ const store = {
 };
 
 /* ============ Escudo (provisorio: reemplazar por el escudo real) ============ */
-const CREST = `<svg viewBox="0 0 120 140" role="img" aria-label="Escudo del club">
-  <defs><clipPath id="sh"><path d="M60 4 112 18v46c0 36-24 60-52 72C32 124 8 100 8 64V18Z"/></clipPath></defs>
-  <path d="M60 4 112 18v46c0 36-24 60-52 72C32 124 8 100 8 64V18Z" fill="#fff"/>
-  <g clip-path="url(#sh)">
-    <rect x="0" y="0" width="120" height="140" fill="#6d0f1c"/>
-    <path d="M0 0h20v140H0zM40 0h20v140H40zM80 0h20v140H80z" fill="#e0283e" opacity=".9"/>
-    <rect x="0" y="0" width="120" height="44" fill="#1a1012"/>
-  </g>
-  <path d="M60 4 112 18v46c0 36-24 60-52 72C32 124 8 100 8 64V18Z" fill="none" stroke="#c9c6c2" stroke-width="5"/>
-  <text x="60" y="34" text-anchor="middle" font-family="Barlow Condensed,Impact,sans-serif" font-weight="700" font-size="17" fill="#fff" letter-spacing="1.5">Z.P.F.B.C.</text>
-  <circle cx="60" cy="86" r="24" fill="#fff" stroke="#1a1012" stroke-width="2"/>
-  <path d="M60 70l8 6-3 10h-10l-3-10zM45 82l7 5-1 9-7 2-3-8zM75 82l-7 5 1 9 7 2 3-8zM55 99h10l3 7-8 4-8-4z" fill="#1a1012"/>
-</svg>`;
+const CREST = `<img src="img/escudo.webp" alt="Escudo del Zenón Pereyra F.B.C." loading="lazy">`;
 const SILUETA = `<svg viewBox="0 0 100 110"><circle cx="50" cy="34" r="20"/><path d="M8 110c0-30 18-48 42-48s42 18 42 48z"/></svg>`;
-document.querySelector(".crest-sm").innerHTML = CREST;
-document.querySelector(".crest-sm svg").setAttribute("style", "width:46px;height:54px");
+
 
 /* ============ Redes ============ */
 const ICON = {
@@ -79,11 +66,11 @@ const P = {};
 
 P.inicio = () => {
   const [d, ...resto] = noticias;
-  const ult = [...window.PRIMERA.fixture].reverse()[0];
+  const pf = window.PRIMERA.playoffs.at(-1); const ult = { rival: pf[3], gf: pf[4], gc: pf[5], nota: pf[0] + " · Playoffs Ascenso", dia: pf[1] };
   return `
   <div class="hero"><div class="wrap home-hero">
     <div>
-      <h1>Zenón Pereyra Football Club</h1>
+      <h1>Zenón Pereyra F.B.C.</h1>
       <p class="lead">El club del pueblo. Fútbol, familia y comunidad: toda la actualidad de la Primera, las Inferiores y la Escuelita.</p>
       <p style="display:flex;gap:12px;flex-wrap:wrap;margin-top:24px"><a class="btn" href="#socios">Hacete socio</a><a class="btn ghost" href="#futbol-superiores">Ver el plantel</a></p>
     </div>
@@ -94,7 +81,7 @@ P.inicio = () => {
     <a class="feature" href="#noticia-${esc(d.id)}">${pic(d)}<div class="pad"><span class="tag">${esc(d.cat)}</span><h2>${esc(d.titulo)}</h2><p class="muted" style="margin:0">${esc(d.resumen)}</p><span class="date">${fecha(d.fecha)}</span></div></a>
     <div class="strip">
       <div class="stat"><span>Socios activos</span><b id="cnt-home">–</b><a href="#socios" style="font-weight:600">Asociate →</a></div>
-      <div class="stat alt"><span class="muted">Último partido · Primera</span><div class="match"><span>ZPFC</span><span class="sc">${ult.gf} - ${ult.gc}</span><span style="font-size:20px">${esc(ult.rival)}</span></div><span class="date">${esc(ult.nota || fecha(ult.dia))}</span></div>
+      <div class="stat alt"><span class="muted">Último partido · Primera</span><div class="match"><span>ZPFBC</span><span class="sc">${ult.gf} - ${ult.gc}</span><span style="font-size:20px">${esc(ult.rival)}</span></div><span class="date">${esc(ult.nota || fecha(ult.dia))}</span></div>
       <div class="stat alt"><span class="muted">Escuelita 2027</span><h3 style="margin:6px 0">Inscripción abierta</h3><a href="#futbol-escuelita" style="font-weight:600;color:var(--rojo)">Más info →</a></div>
     </div>
     <div class="grid" style="margin-top:20px">${resto.slice(0, 4).map(newsCard).join("")}</div>
@@ -112,7 +99,9 @@ P["club-historia"] = () => { const H = window.HISTORIA; return club("club-histor
   <div><h2>Palmarés</h2><div style="display:grid;gap:10px;margin-bottom:28px">${window.PALMARES.map(t => `<a class="person" style="text-decoration:none" href="#titulo-${esc(t.id)}"><div class="av" style="background:var(--rojo)">${t.anio % 100 < 10 ? "0" : ""}${t.anio % 100}</div><div><b>${esc(t.titulo)}</b><small>${t.anio} · ${esc(t.torneo)}</small></div></a>`).join("")}</div>
   <h2>Menciones especiales</h2><div style="display:grid;gap:10px">${H.menciones.map(m => `<div class="benef"><div><b>${esc(m.nombre)}</b>${esc(m.texto)}</div></div>`).join("")}</div></div></div>`); };
 
-P["club-comision"] = () => club("club-comision", `<h2>Comisión Directiva</h2><p class="sample">Nombres de ejemplo</p><div class="people">${window.COMISION.map(person).join("")}</div>`);
+P["club-comision"] = () => { const K = window.COMISION; return club("club-comision", `<h2>Comisión Directiva ${esc(K.periodo)}</h2>
+  <div class="people" style="margin-top:20px">${K.cargos.flatMap(c => c.nombres.map((n, i) => person({ nombre: n, cargo: (c.cada && c.cada[i]) || ({ "Vocales titulares": "Vocal titular", "Vocales suplentes": "Vocal suplente", "Síndicos": "Síndico/a" })[c.cargo] || c.cargo }))).join("")}</div>
+  <h3 class="posgroup" style="margin-top:40px">Colaboradores</h3><div class="people">${K.colaboradores.map(n => person({ nombre: n, cargo: "Colaborador/a" })).join("")}</div>`); };
 
 P["club-estatuto"] = () => { const E = window.ESTATUTO; return club("club-estatuto", `<h2>Estatuto social</h2><p style="max-width:65ch">${esc(E.estado)}</p>
   ${E.pdf ? `<p><a class="btn" href="${esc(E.pdf)}" target="_blank">Ver estatuto completo (PDF)</a></p>` : ""}
@@ -132,20 +121,26 @@ P.titulo = id => { const t = window.PALMARES.find(x => x.id === id); if (!t) ret
 /* ----- FÚTBOL ----- */
 const TABS_FUT = [["futbol-superiores", "Divisiones Superiores"], ["futbol-inferiores", "Divisiones Inferiores"], ["futbol-escuelita", "Escuelita / Infantiles"]];
 const futbol = (act, cuerpo) => head("Fútbol", "", TABS_FUT, act) + `<section class="block"><div class="wrap">${cuerpo}</div></section>`;
-const tablaPos = filas => `<div class="scroll"><table><thead><tr><th class="n">#</th><th>Equipo</th><th class="n">PJ</th><th class="n hide-s">G</th><th class="n hide-s">E</th><th class="n hide-s">P</th><th class="n hide-s">GF</th><th class="n hide-s">GC</th><th class="n">DG</th><th class="n">Pts</th></tr></thead><tbody>
+const tablaPos = filas => tablaPosRaw(filas.map(([equipo, pj, g, e, p, gf, gc]) => ({ equipo, pj, g, e, p, gf, gc, nos: equipo.startsWith("Zenón") })));
+const tablaPosRaw = filas => `<div class="scroll"><table><thead><tr><th class="n">#</th><th>Equipo</th><th class="n">PJ</th><th class="n hide-s">G</th><th class="n hide-s">E</th><th class="n hide-s">P</th><th class="n hide-s">GF</th><th class="n hide-s">GC</th><th class="n">DG</th><th class="n">Pts</th></tr></thead><tbody>
   ${filas.map((f, i) => `<tr class="${f.nos ? "nos" : ""}"><td class="n">${i + 1}</td><td>${esc(f.equipo)}</td><td class="n">${f.pj}</td><td class="n hide-s">${f.g}</td><td class="n hide-s">${f.e}</td><td class="n hide-s">${f.p}</td><td class="n hide-s">${f.gf}</td><td class="n hide-s">${f.gc}</td><td class="n">${f.gf - f.gc > 0 ? "+" : ""}${f.gf - f.gc}</td><td class="n"><b>${f.g * 3 + f.e}</b></td></tr>`).join("")}</tbody></table></div>`;
 const fixtureT = filas => `<div class="scroll"><table><thead><tr><th class="n">Fecha</th><th class="hide-s">Día</th><th>Partido</th><th class="n">Resultado</th></tr></thead><tbody>
-  ${filas.map(f => `<tr><td class="n">${esc(f.fecha)}</td><td class="hide-s">${f.dia ? fecha(f.dia) : ""}</td><td>${f.local ? "<b>ZPFC</b> vs " + esc(f.rival) : esc(f.rival) + " vs <b>ZPFC</b>"}${f.nota ? `<br><small class="muted">${esc(f.nota)}</small>` : ""}</td><td class="n"><span class="res ${resClass(f.gf, f.gc)}">${f.gf}-${f.gc}</span></td></tr>`).join("")}</tbody></table></div>`;
+  ${filas.map(f => `<tr><td class="n">${esc(f.fecha)}</td><td class="hide-s">${f.dia ? fecha(f.dia) : ""}</td><td>${f.local ? "<b>ZPFBC</b> vs " + esc(f.rival) : esc(f.rival) + " vs <b>ZPFBC</b>"}${f.nota ? `<br><small class="muted">${esc(f.nota)}</small>` : ""}</td><td class="n"><span class="res ${resClass(f.gf, f.gc)}">${f.gf}-${f.gc}</span></td></tr>`).join("")}</tbody></table></div>`;
 
+let torSel = 0;
 P["futbol-superiores"] = () => { const D = window.PRIMERA;
   const pos = ["Arquero", "Defensor", "Mediocampista", "Delantero"];
   const plural = { Arquero: "Arqueros", Defensor: "Defensores", Mediocampista: "Mediocampistas", Delantero: "Delanteros" };
   const card = j => `<div class="player"><div class="ph"><span class="num">${j.n}</span>${SILUETA}</div><div class="pad"><h3>${esc(j.nombre)}</h3><dl><dt>Posición</dt><dd>${esc(j.pos)}</dd><dt>Edad</dt><dd>${j.edad} años</dd><dt>Altura</dt><dd>${j.altura.toFixed(2).replace(".", ",")} m</dd></dl></div></div>`;
   return futbol("futbol-superiores", `
-  <div class="secthead"><h2>Primera división · Plantel 2026</h2></div><p class="sample">Plantel, resultados y tabla de ejemplo</p>
+  <div class="secthead"><h2>Primera división · Plantel 2026</h2></div><p class="sample">Plantel, resultados y tablas de ejemplo</p>
   ${pos.map(p => `<h3 class="posgroup">${plural[p]}</h3><div class="players">${D.plantel.filter(j => j.pos === p).map(card).join("")}</div>`).join("")}
   <h2 style="margin-top:48px">Cuerpo técnico</h2><div class="people">${D.cuerpoTecnico.map(person).join("")}</div>
-  <h2 style="margin-top:48px">Tabla de posiciones</h2><p class="muted" style="margin-top:-6px">Fase regular 2026 · temporada finalizada</p>${tablaPos(D.tabla)}<h2 style="margin-top:48px">Fixture 2026</h2>${fixtureT(D.fixture)}`); };
+  <h2 style="margin-top:48px">Temporada 2026</h2>
+  <div class="chips" role="tablist">${[...D.torneos.map(t => t.nombre), "Playoffs Ascenso"].map((n, i) => `<button data-tor="${i}" class="${i === torSel ? "on" : ""}">${esc(n)}</button>`).join("")}</div>
+  ${torSel < D.torneos.length ? (t => `<h3>Tabla de posiciones · ${esc(t.nombre)}</h3>${tablaPos(t.tabla)}<h3 style="margin-top:32px">Fixture · ${esc(t.nombre)}</h3>${fixtureT(t.fixture.map(([fecha, dia, local, rival, gf, gc]) => ({ fecha, dia, local, rival, gf, gc })))}`)(D.torneos[torSel])
+    : `<h3>Playoffs Ascenso</h3><p class="muted" style="margin-top:-4px">Semifinal y final, ida y vuelta</p><div class="grid">${D.playoffs.map(([inst, dia, local, rival, gf, gc, nota]) => `<div class="card"><div class="pad"><span class="tag">${esc(inst)}</span><span class="date">${fecha(dia)}</span><div class="match" style="flex-wrap:wrap"><span>ZPFBC</span><span class="sc res ${resClass(gf, gc)}" style="color:#fff">${gf} - ${gc}</span><span style="font-size:20px">${esc(rival)}</span></div><span class="date">${local ? "De local" : "De visitante"}</span>${nota ? `<span class="muted">${esc(nota)}</span>` : ""}</div></div>`).join("")}</div>`}`); };
+P["futbol-superiores"].after = () => document.querySelectorAll("[data-tor]").forEach(b => b.addEventListener("click", () => { torSel = +b.dataset.tor; render(); document.querySelector("[data-tor]").scrollIntoView({ block: "center" }); }));
 
 let divSel = 0;
 P["futbol-inferiores"] = () => { const L = window.INFERIORES, d = L[divSel] || L[0];
