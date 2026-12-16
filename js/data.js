@@ -28,6 +28,17 @@ window.CLUB = {
   ]
 };
 
+/* ---------- SPONSORS (barra debajo del menú) ----------
+   logo: ruta a la imagen en blanco, ej: "img/sponsors/agro.png". Si no hay logo, se muestra el nombre. */
+window.SPONSORS = [
+  { nombre: "Tu marca acá", logo: "", url: "" },
+  { nombre: "Sponsor", logo: "", url: "" },
+  { nombre: "Tu marca acá", logo: "", url: "" },
+  { nombre: "Sponsor", logo: "", url: "" },
+  { nombre: "Tu marca acá", logo: "", url: "" },
+  { nombre: "Sponsor", logo: "", url: "" }
+];
+
 /* ---------- NOTICIAS (la más nueva primero no hace falta: se ordenan por fecha) ---------- */
 window.NOTICIAS = [
   { id: "cierre-temporada-2026", fecha: "2026-12-10", cat: "Institucional",
@@ -94,19 +105,20 @@ window.HISTORIA = {
 };
 
 window.COMISION = {
+  // socio: número de socio (FICTICIO por ahora, corregir con la base real)
   periodo: "2027–2028",
   cargos: [
-    { cargo: "Presidente", nombres: ["Emanuel Hein"] },
-    { cargo: "Vicepresidente", nombres: ["Gonzalo Caro"] },
-    { cargo: "Secretaria", nombres: ["Ivana Astudillo"] },
-    { cargo: "Prosecretaria", nombres: ["Maribel Benitez"] },
-    { cargo: "Tesorero", nombres: ["Daniel Ballarino"] },
-    { cargo: "Protesorera", nombres: ["M. Florencia Mendoza"] },
-    { cargo: "Vocales titulares", nombres: ["Cristian Areco", "Luciano Cabrera Mogni", "Milagros Turina"] },
-    { cargo: "Vocales suplentes", nombres: ["Alejandra Mendoza", "Mercedes Pansa"] },
-    { cargo: "Síndicos", nombres: ["Adriana Ferreyra", "Rafael Gomez"], cada: ["Síndica", "Síndico"] },
-    { cargo: "Revisor de cuentas", nombres: ["Andrés Giordano"] },
-    { cargo: "Revisor suplente", nombres: ["Jorge Arias"] }
+    { cargo: "Presidente", nombres: [{ nombre: "Emanuel Hein", socio: 137 }] },
+    { cargo: "Vicepresidente", nombres: [{ nombre: "Gonzalo Caro", socio: 174 }] },
+    { cargo: "Secretaria", nombres: [{ nombre: "Ivana Astudillo", socio: 211 }] },
+    { cargo: "Prosecretaria", nombres: [{ nombre: "Maribel Benitez", socio: 248 }] },
+    { cargo: "Tesorero", nombres: [{ nombre: "Daniel Ballarino", socio: 285 }] },
+    { cargo: "Protesorera", nombres: [{ nombre: "M. Florencia Mendoza", socio: 322 }] },
+    { cargo: "Vocales titulares", nombres: [{ nombre: "Cristian Areco", socio: 359 }, { nombre: "Luciano Cabrera Mogni", socio: 396 }, { nombre: "Milagros Turina", socio: 433 }] },
+    { cargo: "Vocales suplentes", nombres: [{ nombre: "Alejandra Mendoza", socio: 470 }, { nombre: "Mercedes Pansa", socio: 507 }] },
+    { cargo: "Síndicos", nombres: [{ nombre: "Adriana Ferreyra", socio: 544 }, { nombre: "Rafael Gomez", socio: 581 }], cada: ["Síndica", "Síndico"] },
+    { cargo: "Revisor de cuentas", nombres: [{ nombre: "Andrés Giordano", socio: 618 }] },
+    { cargo: "Revisor suplente", nombres: [{ nombre: "Jorge Arias", socio: 655 }] }
   ],
   colaboradores: ["Yanina Gentinetti", "Laura Godoy", "Ignacio Mendoza", "Atahualpa Kohner", "Sergio Bassi"]
 };

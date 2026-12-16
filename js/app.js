@@ -26,6 +26,12 @@ const ICON = {
 $("#socials").innerHTML = C.redes.map(r => `<a href="${esc(r.url)}" target="_blank" rel="noopener">${ICON[r.red] || ""}<span>${esc(r.usuario)}</span></a>`).join("");
 $("#yr").textContent = new Date().getFullYear();
 
+/* ============ Sponsors ============ */
+{ const sp = window.SPONSORS || [], el = $("#sponsors");
+  if (!sp.length) el.remove();
+  else el.querySelector(".wrap").innerHTML = sp.map(x => { const inner = x.logo ? `<img src="${esc(x.logo)}" alt="${esc(x.nombre)}">` : `<span>${esc(x.nombre)}</span>`;
+    return x.url ? `<a href="${esc(x.url)}" target="_blank" rel="noopener">${inner}</a>` : `<div>${inner}</div>`; }).join(""); }
+
 /* ============ Menú móvil ============ */
 const burger = $(".burger"), menu = $("#menu");
 burger.addEventListener("click", () => { const o = menu.classList.toggle("open"); burger.setAttribute("aria-expanded", o); });
@@ -35,7 +41,7 @@ menu.addEventListener("click", e => { if (e.target.closest("a")) { menu.classLis
 const noticias = [...window.NOTICIAS].sort((a, b) => b.fecha.localeCompare(a.fecha));
 const pic = (n, extra = "") => `<div class="pic" data-c="${esc(n.cat)}" ${extra}>${CREST}</div>`;
 const newsCard = n => `<a class="card" href="#noticia-${esc(n.id)}">${pic(n)}<div class="pad"><span class="tag">${esc(n.cat)}</span><h3>${esc(n.titulo)}</h3><span class="muted">${esc(n.resumen)}</span><span class="date">${fecha(n.fecha)}</span></div></a>`;
-const person = p => `<div class="person"><div class="av">${esc(ini(p.nombre))}</div><div><b>${esc(p.nombre)}</b><small>${esc(p.cargo)}</small></div></div>`;
+const person = p => `<div class="person"><div class="av">${esc(ini(p.nombre))}</div><div><b>${esc(p.nombre)}</b><small>${esc(p.cargo)}</small>${p.socio ? `<small class="nsoc">Socio N° ${esc(p.socio)}</small>` : ""}</div></div>`;
 const head = (titulo, texto, tabs, activo) => `<div class="hero"><div class="wrap pagehead"><h1>${titulo}</h1>${texto ? `<p>${texto}</p>` : ""}${tabs ? `<div class="tabs" role="tablist">${tabs.map(([id, t]) => `<a role="tab" href="#${id}" class="${id === activo ? "on" : ""}" aria-selected="${id === activo}">${t}</a>`).join("")}</div>` : ""}</div></div>`;
 const resClass = (gf, gc) => gf > gc ? "G" : gf < gc ? "P" : "E";
 
@@ -106,8 +112,8 @@ P["club-historia"] = () => { const H = window.HISTORIA; return club("club-histor
   <div><h2>Palmarés</h2><div style="display:grid;gap:10px;margin-bottom:28px">${window.PALMARES.map(t => `<a class="person" style="text-decoration:none" href="#titulo-${esc(t.id)}"><div class="av" style="background:var(--rojo)">${t.anio % 100 < 10 ? "0" : ""}${t.anio % 100}</div><div><b>${esc(t.titulo)}</b><small>${t.anio} · ${esc(t.torneo)}</small></div></a>`).join("")}</div>
   <h2>Menciones especiales</h2><div style="display:grid;gap:10px">${H.menciones.map(m => `<div class="benef"><div><b>${esc(m.nombre)}</b>${esc(m.texto)}</div></div>`).join("")}</div></div></div>`); };
 
-P["club-comision"] = () => { const K = window.COMISION; return club("club-comision", `<h2>Comisión Directiva ${esc(K.periodo)}</h2>
-  <div class="people" style="margin-top:20px">${K.cargos.flatMap(c => c.nombres.map((n, i) => person({ nombre: n, cargo: (c.cada && c.cada[i]) || ({ "Vocales titulares": "Vocal titular", "Vocales suplentes": "Vocal suplente", "Síndicos": "Síndico/a" })[c.cargo] || c.cargo }))).join("")}</div>
+P["club-comision"] = () => { const K = window.COMISION; return club("club-comision", `<h2>Comisión Directiva ${esc(K.periodo)}</h2><p class="sample">Números de socio provisorios</p>
+  <div class="people" style="margin-top:20px">${K.cargos.flatMap(c => c.nombres.map((n, i) => person({ nombre: n.nombre, socio: n.socio, cargo: (c.cada && c.cada[i]) || ({ "Vocales titulares": "Vocal titular", "Vocales suplentes": "Vocal suplente", "Síndicos": "Síndico/a" })[c.cargo] || c.cargo }))).join("")}</div>
   <h3 class="posgroup" style="margin-top:40px">Colaboradores</h3><div class="people">${K.colaboradores.map(n => person({ nombre: n, cargo: "Colaborador/a" })).join("")}</div>`); };
 
 P["club-estatuto"] = () => { const E = window.ESTATUTO; return club("club-estatuto", `<h2>Estatuto social</h2><p style="max-width:65ch">${esc(E.estado)}</p>
@@ -176,7 +182,18 @@ const tablaLiga = filas => `<div class="scroll"><table><thead><tr><th class="n">
   ${filas.map(([pos, club, pj, g, e, p, gf, gc, pts]) => `<tr class="${club === LIGA_NOMBRE ? "nos" : ""}"><td class="n">${esc(pos)}</td><td>${esc(lindo(club))}</td><td class="n">${esc(pj)}</td><td class="n hide-s">${esc(g)}</td><td class="n hide-s">${esc(e)}</td><td class="n hide-s">${esc(p)}</td><td class="n hide-s">${esc(gf)}</td><td class="n hide-s">${esc(gc)}</td><td class="n">${gf - gc > 0 ? "+" : ""}${esc(gf - gc)}</td><td class="n"><b>${esc(pts)}</b></td></tr>`).join("")}</tbody></table></div>`;
 const fixtureLiga = filas => filas.length ? `<div class="scroll"><table><thead><tr><th class="n">Fecha</th><th class="hide-s">Día</th><th>Partido</th><th class="n">Resultado</th></tr></thead><tbody>
   ${filas.map(([n, dia, local, rival, gf, gc, nota]) => `<tr><td class="n">${esc(n)}</td><td class="hide-s">${dia ? fecha(dia) : ""}</td><td>${local ? "<b>ZPFBC</b> vs " + esc(lindo(rival)) : esc(lindo(rival)) + " vs <b>ZPFBC</b>"}${nota ? `<br><small class="muted">${esc(nota)}</small>` : ""}<br class="only-s"><small class="muted only-s">${dia ? fecha(dia) : ""}</small></td><td class="n">${gf === null ? '<span class="res E" style="opacity:.6">vs</span>' : `<span class="res ${resClass(gf, gc)}">${esc(gf)}-${esc(gc)}</span>`}</td></tr>`).join("")}</tbody></table></div>` : '<p class="muted">Sin partidos cargados.</p>';
-const bloqueTorneo = (t, varios) => `${varios ? `<h3 class="posgroup">${esc(subtitulo(t) || t.nombre)}</h3>` : ""}
+const ELIM = ["Playoffs Ascenso", "Copa Castellanos", "Final Absoluta"];
+const esElim = t => ELIM.includes(etiqueta(t));
+function llaves(t) {
+  const porRival = new Map(); t.fixture.forEach(f => { if (!porRival.has(f[3])) porRival.set(f[3], []); porRival.get(f[3]).push(f); });
+  return `<div class="grid">${[...porRival.entries()].map(([rival, ps]) => {
+    const jug = ps.filter(f => f[4] !== null), gf = jug.reduce((a, f) => a + f[4], 0), gc = jug.reduce((a, f) => a + f[5], 0);
+    return `<div class="card"><div class="pad"><h3 style="margin:2px 0 8px">vs ${esc(lindo(rival))}</h3>
+      ${ps.map((f, i) => `<div class="llave"><span>${ps.length > 1 ? (i ? "Vuelta" : "Ida") : "Partido"} · ${f[2] ? "local" : "visitante"}<br><small class="date">${f[1] ? fecha(f[1]) : ""}</small></span>${f[4] === null ? '<span class="res E" style="opacity:.6">vs</span>' : `<span class="res ${resClass(f[4], f[5])}">${esc(f[4])}-${esc(f[5])}</span>`}</div>${f[6] ? `<small class="muted">${esc(f[6])}</small>` : ""}`).join("")}
+      ${ps.length > 1 && jug.length === ps.length ? `<div class="llave tot"><span>Global</span><span class="res ${resClass(gf, gc)}">${gf}-${gc}</span></div>` : ""}
+    </div></div>`; }).join("")}</div>`;
+}
+const bloqueTorneo = (t, varios) => esElim(t) ? (varios ? `<h3 class="posgroup">${esc(subtitulo(t) || t.nombre)}</h3>` : "") + llaves(t) : `${varios ? `<h3 class="posgroup">${esc(subtitulo(t) || t.nombre)}</h3>` : ""}
   <h3>Posiciones</h3>${tablaLiga(t.tabla)}<h3 style="margin-top:28px">Fixture y resultados</h3>${fixtureLiga(t.fixture)}`;
 const estadoLiga = () => ligaError
   ? `<div class="stat alt"><b style="font-size:24px">No pudimos traer los datos de la Liga</b><p class="muted" style="margin:6px 0 0">Probá más tarde o miralos en <a href="https://ligarafaelinadefutbol.com/" target="_blank" rel="noopener">ligarafaelinadefutbol.com</a>.</p></div>`

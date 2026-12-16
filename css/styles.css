@@ -181,3 +181,16 @@ footer .copy{grid-column:1/-1;font-size:13px;opacity:.6;border-top:1px solid #ff
 @media(max-width:700px){footer .wrap{grid-template-columns:1fr}.socials{justify-content:flex-start}}
 .only-s{display:none}
 @media(max-width:600px){.only-s{display:inline}}
+
+/* Barra de sponsors (no fija) */
+#sponsors{background:#8c1f17;color:#fff;border-bottom:1px solid #00000040}
+#sponsors .wrap{display:flex;align-items:center;justify-content:space-between;gap:28px;height:56px;overflow-x:auto;scrollbar-width:none}
+#sponsors .wrap::-webkit-scrollbar{display:none}
+#sponsors a,#sponsors div{flex:none;display:flex;align-items:center;text-decoration:none;opacity:.85;transition:opacity .15s}
+#sponsors a:hover{opacity:1}
+#sponsors img{height:30px;width:auto;max-width:130px;object-fit:contain}
+#sponsors span{font:600 17px var(--head);letter-spacing:.3px;white-space:nowrap}
+@media(max-width:700px){#sponsors .wrap{height:48px;justify-content:flex-start;gap:24px}}
+.nsoc{color:var(--rojo)!important;font-weight:600}
+.llave{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--line)}
+.llave.tot{font-weight:700}
