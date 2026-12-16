@@ -66,7 +66,6 @@ const P = {};
 
 P.inicio = () => {
   const [d, ...resto] = noticias;
-  const pf = window.PRIMERA.playoffs.at(-1); const ult = { rival: pf[3], gf: pf[4], gc: pf[5], nota: pf[0] + " · Playoffs Ascenso", dia: pf[1] };
   return `
   <div class="hero"><div class="wrap home-hero">
     <div>
@@ -81,13 +80,21 @@ P.inicio = () => {
     <a class="feature" href="#noticia-${esc(d.id)}">${pic(d)}<div class="pad"><span class="tag">${esc(d.cat)}</span><h2>${esc(d.titulo)}</h2><p class="muted" style="margin:0">${esc(d.resumen)}</p><span class="date">${fecha(d.fecha)}</span></div></a>
     <div class="strip">
       <div class="stat"><span>Socios activos</span><b id="cnt-home">–</b><a href="#socios" style="font-weight:600">Asociate →</a></div>
-      <div class="stat alt"><span class="muted">Último partido · Primera</span><div class="match"><span>ZPFBC</span><span class="sc">${ult.gf} - ${ult.gc}</span><span style="font-size:20px">${esc(ult.rival)}</span></div><span class="date">${esc(ult.nota || fecha(ult.dia))}</span></div>
+      <div class="stat alt" id="ultimo"><span class="muted">Último partido · Primera</span><div class="match"><span>ZPFBC</span><span class="sc">–</span></div><span class="date">Cargando…</span></div>
       <div class="stat alt"><span class="muted">Escuelita 2027</span><h3 style="margin:6px 0">Inscripción abierta</h3><a href="#futbol-escuelita" style="font-weight:600;color:var(--rojo)">Más info →</a></div>
     </div>
     <div class="grid" style="margin-top:20px">${resto.slice(0, 4).map(newsCard).join("")}</div>
   </div></section>`;
 };
-P.inicio.after = async () => animarNumero($("#cnt-home"), await cargarSocios());
+P.inicio.after = async () => {
+  cargarLiga().then(() => {
+    const el = $("#ultimo"); if (!el || !liga) { if (el) el.querySelector(".date").textContent = "Ver en la Liga"; return; }
+    const jugados = torneosDe("Primera").flatMap(t => t.fixture.filter(f => f[4] !== null).map(f => [f, etiqueta(t)])).sort((a, b) => b[0][1].localeCompare(a[0][1]));
+    if (!jugados.length) return; const [[, dia, local, rival, gf, gc], torneo] = jugados[0];
+    el.innerHTML = `<span class="muted">Último partido · Primera</span><div class="match"><span>ZPFBC</span><span class="sc">${esc(gf)} - ${esc(gc)}</span><span style="font-size:20px">${esc(lindo(rival))}</span></div><span class="date">${esc(torneo)} · ${local ? "local" : "visitante"} · ${fecha(dia)}</span>`;
+  });
+  animarNumero($("#cnt-home"), await cargarSocios());
+};
 
 /* ----- CLUB ----- */
 const TABS_CLUB = [["club-historia", "Historia"], ["club-comision", "Comisión Directiva"], ["club-estatuto", "Estatuto"], ["club-palmares", "Palmarés"], ["club-sede", "Sede y Estadio"]];
@@ -121,39 +128,103 @@ P.titulo = id => { const t = window.PALMARES.find(x => x.id === id); if (!t) ret
 /* ----- FÚTBOL ----- */
 const TABS_FUT = [["futbol-superiores", "Divisiones Superiores"], ["futbol-inferiores", "Divisiones Inferiores"], ["futbol-escuelita", "Escuelita / Infantiles"]];
 const futbol = (act, cuerpo) => head("Fútbol", "", TABS_FUT, act) + `<section class="block"><div class="wrap">${cuerpo}</div></section>`;
-const tablaPos = filas => tablaPosRaw(filas.map(([equipo, pj, g, e, p, gf, gc]) => ({ equipo, pj, g, e, p, gf, gc, nos: equipo.startsWith("Zenón") })));
-const tablaPosRaw = filas => `<div class="scroll"><table><thead><tr><th class="n">#</th><th>Equipo</th><th class="n">PJ</th><th class="n hide-s">G</th><th class="n hide-s">E</th><th class="n hide-s">P</th><th class="n hide-s">GF</th><th class="n hide-s">GC</th><th class="n">DG</th><th class="n">Pts</th></tr></thead><tbody>
-  ${filas.map((f, i) => `<tr class="${f.nos ? "nos" : ""}"><td class="n">${i + 1}</td><td>${esc(f.equipo)}</td><td class="n">${f.pj}</td><td class="n hide-s">${f.g}</td><td class="n hide-s">${f.e}</td><td class="n hide-s">${f.p}</td><td class="n hide-s">${f.gf}</td><td class="n hide-s">${f.gc}</td><td class="n">${f.gf - f.gc > 0 ? "+" : ""}${f.gf - f.gc}</td><td class="n"><b>${f.g * 3 + f.e}</b></td></tr>`).join("")}</tbody></table></div>`;
-const fixtureT = filas => `<div class="scroll"><table><thead><tr><th class="n">Fecha</th><th class="hide-s">Día</th><th>Partido</th><th class="n">Resultado</th></tr></thead><tbody>
-  ${filas.map(f => `<tr><td class="n">${esc(f.fecha)}</td><td class="hide-s">${f.dia ? fecha(f.dia) : ""}</td><td>${f.local ? "<b>ZPFBC</b> vs " + esc(f.rival) : esc(f.rival) + " vs <b>ZPFBC</b>"}${f.nota ? `<br><small class="muted">${esc(f.nota)}</small>` : ""}</td><td class="n"><span class="res ${resClass(f.gf, f.gc)}">${f.gf}-${f.gc}</span></td></tr>`).join("")}</tbody></table></div>`;
 
-let torSel = 0;
+/* Datos de la Liga Rafaelina (vienen de /api/liga, que los toma de la página de la Liga) */
+const LIGA_NOMBRE = "ZENON PEREYRA";
+let liga = null, ligaError = null, ligaPedido = null;
+function cargarLiga() {
+  if (!ligaPedido) ligaPedido = fetch("api/liga").then(r => r.ok ? r.json() : Promise.reject(new Error("HTTP " + r.status)))
+    .then(d => { liga = d; }).catch(e => { ligaError = e; });
+  return ligaPedido;
+}
+const MINUS = new Set(["de", "del", "y", "la", "las", "los"]);
+const lindo = s => s === LIGA_NOMBRE ? "Zenón Pereyra F.B.C." : String(s).toLowerCase().split(" ").map((w, i) => /^([a-z]\.){2,}$/.test(w) ? w.toUpperCase() : (i && MINUS.has(w)) ? w : w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
+function etiqueta(t) {
+  const n = t.nombre.toUpperCase();
+  if (n.includes("CASTELLANOS")) return "Copa Castellanos";
+  if (n.includes("SEMIFINAL") || n.includes("FINAL ASCENSO")) return "Playoffs Ascenso";
+  if (n.includes("FINAL ABSOLUTA")) return "Final Absoluta";
+  if (n.includes("COPA ORO")) return "Copa Oro";
+  if (n.includes("APERTURA")) return "Apertura";
+  if (n.includes("CLAUSURA")) return "Clausura";
+  if (/REV[AÁ]LIDA/.test(n)) return "Reválida";
+  return t.nombre;
+}
+function subtitulo(t) {
+  const n = t.nombre.toUpperCase(), fase = n.match(/FASE \d/);
+  if (fase) return fase[0].charAt(0) + fase[0].slice(1).toLowerCase();
+  if (n.includes("COPA ORO")) return n.includes("FINAL") ? "Final" : n.includes("INTERZONAL") ? "Interzonales" : "Zona";
+  if (n.includes("SEMIFINAL")) return "Semifinal";
+  if (n.includes("FINAL")) return "Final";
+  return "";
+}
+function grupo(t) {
+  const c = (t.comp + " " + t.nombre).toUpperCase();
+  if (c.includes("U12")) return "Sub 12";
+  for (const d of ["NOVENA", "OCTAVA", "SEPTIMA", "SEXTA"]) if (c.includes(d)) return d;
+  if (c.includes("RESERVA")) return "Reserva";
+  return "Primera";
+}
+const torneosDe = g => liga ? liga.torneos.filter(t => grupo(t) === g) : [];
+function pestanas(lista) { // agrupa torneos por etiqueta, en orden de aparición
+  const m = new Map(); lista.forEach(t => { const k = etiqueta(t); if (!m.has(k)) m.set(k, []); m.get(k).push(t); });
+  const orden = ["Apertura", "Clausura", "Reválida", "Copa Oro", "Playoffs Ascenso", "Final Absoluta", "Copa Castellanos"];
+  const pos = k => { const i = orden.indexOf(k); return i < 0 ? 99 : i; };
+  return [...m.entries()].sort((a, b) => pos(a[0]) - pos(b[0]));
+}
+const tablaLiga = filas => `<div class="scroll"><table><thead><tr><th class="n">#</th><th>Equipo</th><th class="n">PJ</th><th class="n hide-s">G</th><th class="n hide-s">E</th><th class="n hide-s">P</th><th class="n hide-s">GF</th><th class="n hide-s">GC</th><th class="n">DG</th><th class="n">Pts</th></tr></thead><tbody>
+  ${filas.map(([pos, club, pj, g, e, p, gf, gc, pts]) => `<tr class="${club === LIGA_NOMBRE ? "nos" : ""}"><td class="n">${esc(pos)}</td><td>${esc(lindo(club))}</td><td class="n">${esc(pj)}</td><td class="n hide-s">${esc(g)}</td><td class="n hide-s">${esc(e)}</td><td class="n hide-s">${esc(p)}</td><td class="n hide-s">${esc(gf)}</td><td class="n hide-s">${esc(gc)}</td><td class="n">${gf - gc > 0 ? "+" : ""}${esc(gf - gc)}</td><td class="n"><b>${esc(pts)}</b></td></tr>`).join("")}</tbody></table></div>`;
+const fixtureLiga = filas => filas.length ? `<div class="scroll"><table><thead><tr><th class="n">Fecha</th><th class="hide-s">Día</th><th>Partido</th><th class="n">Resultado</th></tr></thead><tbody>
+  ${filas.map(([n, dia, local, rival, gf, gc, nota]) => `<tr><td class="n">${esc(n)}</td><td class="hide-s">${dia ? fecha(dia) : ""}</td><td>${local ? "<b>ZPFBC</b> vs " + esc(lindo(rival)) : esc(lindo(rival)) + " vs <b>ZPFBC</b>"}${nota ? `<br><small class="muted">${esc(nota)}</small>` : ""}<br class="only-s"><small class="muted only-s">${dia ? fecha(dia) : ""}</small></td><td class="n">${gf === null ? '<span class="res E" style="opacity:.6">vs</span>' : `<span class="res ${resClass(gf, gc)}">${esc(gf)}-${esc(gc)}</span>`}</td></tr>`).join("")}</tbody></table></div>` : '<p class="muted">Sin partidos cargados.</p>';
+const bloqueTorneo = (t, varios) => `${varios ? `<h3 class="posgroup">${esc(subtitulo(t) || t.nombre)}</h3>` : ""}
+  <h3>Posiciones</h3>${tablaLiga(t.tabla)}<h3 style="margin-top:28px">Fixture y resultados</h3>${fixtureLiga(t.fixture)}`;
+const estadoLiga = () => ligaError
+  ? `<div class="stat alt"><b style="font-size:24px">No pudimos traer los datos de la Liga</b><p class="muted" style="margin:6px 0 0">Probá más tarde o miralos en <a href="https://ligarafaelinadefutbol.com/" target="_blank" rel="noopener">ligarafaelinadefutbol.com</a>.</p></div>`
+  : `<p class="muted">Cargando datos de la Liga…</p>`;
+const fuente = () => liga ? `<p class="muted" style="font-size:13px;margin-top:20px">Datos: <a href="https://ligarafaelinadefutbol.com/" target="_blank" rel="noopener">Liga Rafaelina de Fútbol</a> · actualizado ${esc(fecha(liga.actualizado.slice(0, 10)))}</p>` : "";
+function seccionTorneos(lista, sel, attr) {
+  if (!liga) return estadoLiga();
+  const tabs = pestanas(lista); if (!tabs.length) return '<p class="muted">Todavía no hay torneos cargados en la Liga para esta división.</p>';
+  const i = Math.min(sel, tabs.length - 1), [, ts] = tabs[i];
+  return `<div class="chips" role="tablist">${tabs.map(([n], k) => `<button ${attr}="${k}" class="${k === i ? "on" : ""}">${esc(n)}</button>`).join("")}</div>
+    ${ts.map(t => bloqueTorneo(t, ts.length > 1)).join('<div style="height:28px"></div>')}${fuente()}`;
+}
+
+let torSel = 0, catSup = "Primera";
 P["futbol-superiores"] = () => { const D = window.PRIMERA;
   const pos = ["Arquero", "Defensor", "Mediocampista", "Delantero"];
   const plural = { Arquero: "Arqueros", Defensor: "Defensores", Mediocampista: "Mediocampistas", Delantero: "Delanteros" };
   const card = j => `<div class="player"><div class="ph"><span class="num">${j.n}</span>${SILUETA}</div><div class="pad"><h3>${esc(j.nombre)}</h3><dl><dt>Posición</dt><dd>${esc(j.pos)}</dd><dt>Edad</dt><dd>${j.edad} años</dd><dt>Altura</dt><dd>${j.altura.toFixed(2).replace(".", ",")} m</dd></dl></div></div>`;
   return futbol("futbol-superiores", `
-  <div class="secthead"><h2>Primera división · Plantel 2026</h2></div><p class="sample">Plantel, resultados y tablas de ejemplo</p>
+  <div class="secthead"><h2>Primera división · Plantel 2026</h2></div><p class="sample">Plantel y cuerpo técnico de ejemplo</p>
   ${pos.map(p => `<h3 class="posgroup">${plural[p]}</h3><div class="players">${D.plantel.filter(j => j.pos === p).map(card).join("")}</div>`).join("")}
   <h2 style="margin-top:48px">Cuerpo técnico</h2><div class="people">${D.cuerpoTecnico.map(person).join("")}</div>
-  <h2 style="margin-top:48px">Temporada 2026</h2>
-  <div class="chips" role="tablist">${[...D.torneos.map(t => t.nombre), "Playoffs Ascenso"].map((n, i) => `<button data-tor="${i}" class="${i === torSel ? "on" : ""}">${esc(n)}</button>`).join("")}</div>
-  ${torSel < D.torneos.length ? (t => `<h3>Tabla de posiciones · ${esc(t.nombre)}</h3>${tablaPos(t.tabla)}<h3 style="margin-top:32px">Fixture · ${esc(t.nombre)}</h3>${fixtureT(t.fixture.map(([fecha, dia, local, rival, gf, gc]) => ({ fecha, dia, local, rival, gf, gc })))}`)(D.torneos[torSel])
-    : `<h3>Playoffs Ascenso</h3><p class="muted" style="margin-top:-4px">Semifinal y final, ida y vuelta</p><div class="grid">${D.playoffs.map(([inst, dia, local, rival, gf, gc, nota]) => `<div class="card"><div class="pad"><span class="tag">${esc(inst)}</span><span class="date">${fecha(dia)}</span><div class="match" style="flex-wrap:wrap"><span>ZPFBC</span><span class="sc res ${resClass(gf, gc)}" style="color:#fff">${gf} - ${gc}</span><span style="font-size:20px">${esc(rival)}</span></div><span class="date">${local ? "De local" : "De visitante"}</span>${nota ? `<span class="muted">${esc(nota)}</span>` : ""}</div></div>`).join("")}</div>`}`); };
-P["futbol-superiores"].after = () => document.querySelectorAll("[data-tor]").forEach(b => b.addEventListener("click", () => { torSel = +b.dataset.tor; render(); document.querySelector("[data-tor]").scrollIntoView({ block: "center" }); }));
+  <div id="temporada" class="secthead" style="margin-top:56px"><h2>Temporada 2026 · Primera B, Zona Sur</h2>
+    <div class="chips" style="margin:0">${["Primera", "Reserva"].map(c => `<button data-cat="${c}" class="${c === catSup ? "on" : ""}">${c}</button>`).join("")}</div></div>
+  ${seccionTorneos(torneosDe(catSup), torSel, "data-tor")}`); };
+P["futbol-superiores"].after = () => {
+  const ir = () => { render(); document.getElementById("temporada").scrollIntoView(); };
+  document.querySelectorAll("[data-tor]").forEach(b => b.addEventListener("click", () => { torSel = +b.dataset.tor; ir(); }));
+  document.querySelectorAll("[data-cat]").forEach(b => b.addEventListener("click", () => { catSup = b.dataset.cat; ir(); }));
+  if (!liga && !ligaError) cargarLiga().then(() => { if (location.hash === "#futbol-superiores") { const y = scrollY; render(); scrollTo(0, y); } });
+};
 
-let divSel = 0;
+let divSel = 0, torInf = 0;
 P["futbol-inferiores"] = () => { const L = window.INFERIORES, d = L[divSel] || L[0];
-  const notas = noticias.filter(n => n.division === d.div || (n.cat === "Inferiores" && !n.division));
-  const tabla = d.tabla.map(([equipo, pj, pts]) => `<tr class="${equipo.startsWith("Zenón") ? "nos" : ""}"><td>${esc(equipo)}</td><td class="n">${pj}</td><td class="n"><b>${pts}</b></td></tr>`).join("");
-  return futbol("futbol-inferiores", `<h2>Divisiones Inferiores</h2><p class="sample">Datos de ejemplo</p>
-  <div class="chips" role="tablist">${L.map((x, i) => `<button data-div="${i}" class="${i === divSel ? "on" : ""}">${esc(x.div)} <small style="opacity:.7">${esc(x.cat)}</small></button>`).join("")}</div>
+  const notas = noticias.filter(n => n.division === d.div);
+  return futbol("futbol-inferiores", `<h2>Divisiones Inferiores</h2>
+  <div class="chips" role="tablist">${L.map((x, i) => `<button data-div="${i}" class="${i === divSel ? "on" : ""}">${esc(x.div)} <small style="opacity:.7">${esc(x.cat.replace("Categorías ", ""))}</small></button>`).join("")}</div>
   <h3 class="posgroup">${esc(d.div)} división · ${esc(d.cat)}</h3>
+  <p class="sample">Cuerpo técnico de ejemplo</p>
   <div class="people">${person({ nombre: d.dt, cargo: "Director técnico" })}${person({ nombre: d.ayudante, cargo: "Ayudante" })}</div>
-  <div class="two" style="margin-top:32px"><div><h3>Fixture</h3>${fixtureT(d.fixture.map(([rival, local, gf, gc], i) => ({ fecha: i + 1, rival, local, gf, gc })))}</div>
-  <div><h3>Posiciones</h3><table><thead><tr><th>Equipo</th><th class="n">PJ</th><th class="n">Pts</th></tr></thead><tbody>${tabla}</tbody></table></div></div>
-  <h3 style="margin-top:40px">Noticias de Inferiores</h3><div class="grid">${(notas.length ? notas : noticias.filter(n => n.cat === "Inferiores")).map(newsCard).join("") || '<p class="muted">Todavía no hay noticias.</p>'}</div>`); };
-P["futbol-inferiores"].after = () => document.querySelectorAll("[data-div]").forEach(b => b.addEventListener("click", () => { divSel = +b.dataset.div; render(); }));
+  <h2 id="temporada" style="margin-top:40px">Temporada 2026</h2>
+  ${seccionTorneos(torneosDe(d.liga), torInf, "data-ti")}
+  <h3 style="margin-top:40px">Noticias de ${esc(d.div)}</h3><div class="grid">${(notas.length ? notas : noticias.filter(n => n.cat === "Inferiores")).map(newsCard).join("") || '<p class="muted">Todavía no hay noticias.</p>'}</div>`); };
+P["futbol-inferiores"].after = () => {
+  document.querySelectorAll("[data-div]").forEach(b => b.addEventListener("click", () => { divSel = +b.dataset.div; torInf = 0; render(); }));
+  document.querySelectorAll("[data-ti]").forEach(b => b.addEventListener("click", () => { torInf = +b.dataset.ti; render(); document.getElementById("temporada").scrollIntoView(); }));
+  if (!liga && !ligaError) cargarLiga().then(() => { if (location.hash === "#futbol-inferiores") { const y = scrollY; render(); scrollTo(0, y); } });
+};
 
 P["futbol-escuelita"] = () => { const E = window.ESCUELITA;
   return futbol("futbol-escuelita", `<div class="two"><div><h2>Escuelita de fútbol</h2><p style="font-size:18px">${esc(E.texto)}</p>

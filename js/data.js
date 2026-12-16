@@ -41,9 +41,9 @@ window.NOTICIAS = [
     cuerpo: ["La Escuelita de fútbol vuelve en marzo con grupos por edad. La inscripción se hace en la secretaría del club o por WhatsApp.",
              "Se pide apto físico y fotocopia del DNI. Los hijos de socios tienen bonificación en la cuota mensual."] },
   { id: "primera-final-ascenso", fecha: "2026-11-23", cat: "Primera",
-    titulo: "La Primera jugó la final del Playoff de Ascenso",
-    resumen: "El equipo cayó en la final tras eliminar en semifinales y cerró un gran año.",
-    cuerpo: ["Después de superar la semifinal, la Primera llegó a la final del Playoff de Ascenso, donde no pudo quedarse con el ascenso.",
+    titulo: "La Primera cerró el año en los playoffs del ascenso",
+    resumen: "Campeón del Apertura de la Zona Sur, el equipo peleó el ascenso hasta el final.",
+    cuerpo: ["Texto de ejemplo: resumen de la campaña de la Primera, del título en el Apertura a los playoffs por el ascenso.",
              "Más allá del resultado, el cuerpo técnico destacó el crecimiento del plantel y la cantidad de juveniles que debutaron este año."] },
   { id: "socios-sorteo-camiseta", fecha: "2026-11-15", cat: "Socios",
     titulo: "Sorteo entre socios con la cuota al día",
@@ -170,41 +170,14 @@ window.PRIMERA = {
     { cargo: "Preparador físico", nombre: "Andrés Luna" },
     { cargo: "Entrenador de arqueros", nombre: "Pedro Domínguez" },
     { cargo: "Kinesióloga", nombre: "Florencia Medina" }
-  ],
-  // Torneos de la temporada (cada uno es una pestaña). En el fixture: [fecha, día, ¿local?, rival, goles a favor, goles en contra]
-  torneos: [
-    { nombre: "Apertura",
-      fixture: [[1,"2026-03-08",true,"Deportivo Norte",2,1],[2,"2026-03-15",false,"Atlético Unión",0,0],[3,"2026-03-22",true,"Sportivo Central",3,1],[4,"2026-03-29",false,"Club Independiente",1,2],[5,"2026-04-05",true,"Juventud Rural",2,0],[6,"2026-04-12",false,"Social y Deportivo Sur",1,1],[7,"2026-04-19",true,"Atlético Progreso",4,2]],
-      tabla: [["Zenón Pereyra F.B.C.",7,4,2,1,13,7],["Juventud Rural",7,4,1,2,11,7],["Club Independiente",7,4,1,2,10,8],["Sportivo Central",7,3,2,2,9,9],["Atlético Unión",7,2,3,2,8,8],["Deportivo Norte",7,2,1,4,7,10],["Atlético Progreso",7,1,2,4,8,12],["Social y Deportivo Sur",7,1,2,4,5,10]] },
-    { nombre: "Clausura",
-      fixture: [[1,"2026-05-17",false,"Deportivo Norte",1,0],[2,"2026-05-24",true,"Atlético Unión",2,2],[3,"2026-05-31",false,"Sportivo Central",0,1],[4,"2026-06-07",true,"Club Independiente",2,1],[5,"2026-06-14",false,"Juventud Rural",1,3],[6,"2026-06-21",true,"Social y Deportivo Sur",3,0],[7,"2026-06-28",false,"Atlético Progreso",2,2]],
-      tabla: [["Juventud Rural",7,5,1,1,14,6],["Sportivo Central",7,4,2,1,10,6],["Zenón Pereyra F.B.C.",7,3,2,2,11,9],["Club Independiente",7,3,1,3,9,9],["Atlético Unión",7,2,3,2,9,9],["Atlético Progreso",7,2,2,3,8,10],["Deportivo Norte",7,2,1,4,6,10],["Social y Deportivo Sur",7,1,0,6,4,12]] },
-    { nombre: "Reválida",
-      fixture: [[1,"2026-08-16",true,"Sportivo Central",1,0],[2,"2026-08-23",false,"Juventud Rural",1,1],[3,"2026-08-30",true,"Club Independiente",2,0],[4,"2026-09-06",false,"Atlético Unión",0,1],[5,"2026-09-13",true,"Deportivo Norte",3,1]],
-      tabla: [["Zenón Pereyra F.B.C.",5,3,1,1,7,3],["Juventud Rural",5,3,1,1,8,5],["Atlético Unión",5,2,2,1,6,5],["Club Independiente",5,2,0,3,5,7],["Sportivo Central",5,1,1,3,4,6],["Deportivo Norte",5,1,1,3,5,9]] }
-  ],
-  // Playoffs: [instancia, día, ¿local?, rival, GF, GC, nota]
-  playoffs: [
-    ["Semifinal · ida","2026-10-25",false,"Sportivo Central",1,1,""],
-    ["Semifinal · vuelta","2026-11-01",true,"Sportivo Central",2,0,"Zenón Pereyra F.B.C. pasa a la final"],
-    ["Final · ida","2026-11-15",true,"Juventud Rural",1,1,""],
-    ["Final · vuelta","2026-11-22",false,"Juventud Rural",1,2,"Juventud Rural asciende · Zenón Pereyra F.B.C. subcampeón"]
   ]
 };
 
 window.INFERIORES = [
-  { div: "Novena", cat: "Categorías 2016-2017", dt: "Federico Aguirre", ayudante: "Natalia Gómez",
-    fixture: [["Club Independiente", true, 4, 1], ["Atlético Progreso", false, 2, 2], ["Juventud Rural", true, 3, 0]],
-    tabla: [["Zenón Pereyra F.B.C.", 3, 7], ["Atlético Progreso", 3, 5], ["Club Independiente", 3, 3], ["Juventud Rural", 3, 1]] },
-  { div: "Octava", cat: "Categorías 2014-2015", dt: "Mariano Torres", ayudante: "Claudio Rey",
-    fixture: [["Atlético Unión", true, 1, 1], ["Deportivo Norte", false, 0, 1], ["Social y Deportivo Sur", true, 2, 1]],
-    tabla: [["Deportivo Norte", 3, 7], ["Atlético Unión", 3, 5], ["Zenón Pereyra F.B.C.", 3, 4], ["Social y Deportivo Sur", 3, 0]] },
-  { div: "Séptima", cat: "Categorías 2012-2013", dt: "Daniel Correa", ayudante: "Iván Suárez",
-    fixture: [["Atlético Progreso", true, 2, 0], ["Club Independiente", false, 3, 2], ["Juventud Rural", true, 1, 0], ["Final: Sportivo Central", true, 2, 0]],
-    tabla: [["Zenón Pereyra F.B.C.", 4, 12], ["Sportivo Central", 4, 9], ["Club Independiente", 4, 6], ["Juventud Rural", 4, 3], ["Atlético Progreso", 4, 0]] },
-  { div: "Sexta", cat: "Categorías 2010-2011", dt: "Gustavo Ramírez", ayudante: "Leandro Pérez",
-    fixture: [["Deportivo Norte", true, 3, 1], ["Atlético Unión", false, 1, 1], ["Sportivo Central", true, 2, 0], ["Juventud Rural", false, 0, 2]],
-    tabla: [["Zenón Pereyra F.B.C.", 4, 7], ["Juventud Rural", 4, 7], ["Sportivo Central", 4, 6], ["Atlético Unión", 4, 4], ["Deportivo Norte", 4, 1]] }
+  { div: "Novena", liga: "NOVENA", cat: "Categorías 2016-2017", dt: "Federico Aguirre", ayudante: "Natalia Gómez" },
+  { div: "Octava", liga: "OCTAVA", cat: "Categorías 2014-2015", dt: "Mariano Torres", ayudante: "Claudio Rey" },
+  { div: "Séptima", liga: "SEPTIMA", cat: "Categorías 2012-2013", dt: "Daniel Correa", ayudante: "Iván Suárez" },
+  { div: "Sexta", liga: "SEXTA", cat: "Categorías 2010-2011", dt: "Gustavo Ramírez", ayudante: "Leandro Pérez" }
 ];
 
 window.ESCUELITA = {
@@ -227,6 +200,8 @@ window.BENEFICIOS = [
   { t: "Sorteos exclusivos", d: "Participás de sorteos para socios con la cuota al día." },
   { t: "Voz y voto", d: "Participás de las asambleas y elecciones del club." }
 ];
+
+// (Los fixtures y tablas de la Liga se cargan solos desde /api/liga)
 
 // Socios de DEMOSTRACIÓN para probar el acceso (DNI → datos).
 // En la versión real esto vendría de la planilla, nunca escrito en la web.

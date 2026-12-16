@@ -179,3 +179,5 @@ footer .wrap{padding-top:40px;padding-bottom:32px;display:grid;grid-template-col
 .socials svg{width:22px;height:22px;fill:currentColor}
 footer .copy{grid-column:1/-1;font-size:13px;opacity:.6;border-top:1px solid #ffffff22;padding-top:16px}
 @media(max-width:700px){footer .wrap{grid-template-columns:1fr}.socials{justify-content:flex-start}}
+.only-s{display:none}
+@media(max-width:600px){.only-s{display:inline}}
